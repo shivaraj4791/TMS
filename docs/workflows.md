@@ -1,0 +1,76 @@
+# Workflows
+
+Status: **Phase 0 draft, awaiting owner review.**
+
+## 1. Central workflow
+
+```
+Customer search → New Bill → Occasion → Garments → Camera / manual measurements
+→ Calculate → Save → Track stitching → Mark ready → Notify → Deliver
+```
+
+## 2. New Bill (the hub)
+
+Layout target (desktop, 1366×768): two columns, no long scroll for a 2–3 garment bill.
+
+- **Header strip:** "New Bill" + 📷 camera icon · auto bill number (shown as *next number*, confirmed only on save) · bill date · occasion selector · expected delivery date.
+- **Customer panel (left):** one search box (name / phone / customer ID / bill no). Selecting a customer shows category, outstanding balance, last bills, last occasion, and *"Use previous measurements"* per garment. "New customer" opens inline fields (name, mobile, address, category) with live duplicate-mobile warning.
+- **Garments (centre):** rows of garment type · qty · rate (pre-filled from Settings, editable) · amount (read-only). Each row expands to its measurement block with a 📷 icon, "Previous measurements" button, design instructions, notes, and "pieces differ" toggle that splits measurements per piece.
+- **Totals (right, sticky):** subtotal · discount · final · advance + method · balance. Totals are previewed in JS and **recomputed authoritatively on the server** at save.
+- **Save** → one transaction: number from sequence, bill, items, garment units, measurement snapshots, profile update (if owner ticks "update customer's latest measurements"), order (status Received), advance payment, audit event. Then show the saved bill with Print and "Send on WhatsApp" (bill saved / order confirmation).
+
+Validation blocks save if: no customer, no garment, rate missing, discount > subtotal, advance > final, delivery date before bill date (warning only), or an unconfirmed OCR suggestion is still pending in the form.
+
+## 3. Camera (inside New Bill)
+
+| Icon | Options | Effect |
+|---|---|---|
+| Beside "New Bill" | Scan existing cash bill · Scan handwritten measurement sheet · Upload a photo | Bill scan → *import mode* (§4). Sheet scan → classifier splits Shirt/Pant sections and fills matching garment rows |
+| Beside Shirt block | Take/upload photo | OCR with `target_hint=shirt`; only Shirt fields are filled |
+| Beside Pant block | Take/upload photo | `target_hint=pant`; only Pant fields |
+| Beside other garments | Take/upload photo | That garment's template |
+
+Capture flow: rear camera via file input (`capture="environment"`), or file upload on desktop → preview thumbnails (multiple) → retake / crop / rotate / enhance / remove → upload (original kept) → processing indicator → **review screen**: original image beside extracted fields, uncertain fields highlighted with confidence, every value editable, "Not readable" option per field → **Confirm** copies values into the form (still unsaved) → the bill Save writes them.
+
+Rules: never invent a value; empty or unclear stays empty and highlighted; Shirt values never go to Pant fields; if the classifier is unsure which garment a section is, the owner chooses.
+
+If OCR is not installed or fails, the photo is still attached and the owner types values while looking at it.
+
+## 4. Historical bill import
+
+Triggered by "Scan existing cash bill". The form switches to **Import old bill** mode (clearly coloured banner) so it cannot be confused with a new order.
+
+1. OCR suggests bill number, date, customer name, garments, qty, rates, amounts, subtotal, advance, balance, delivery date.
+2. Owner verifies. Bill number and date are **kept as written**; no new number is consumed.
+3. Duplicate checks: same `bill_no` already imported, same image SHA‑256, or same customer + date + total → stop and show the existing record.
+4. Customer matching: by phone, then name; if unclear the owner picks or creates.
+5. Linking a measurement sheet: suggested by customer + date proximity; if unclear the owner matches manually or leaves it unlinked.
+6. Saved with `is_historical = 1`. An order is created with status chosen by the owner (default *Delivered*), so it never appears in the active queue by accident. Snapshots are created from the linked sheet if confirmed.
+
+## 5. Orders and readiness
+
+- Statuses: Received → In Progress → Ready → Delivered; Cancelled from any non-delivered state. Order shows *Partially ready* when some units are ready.
+- Each garment unit has its own status and optional assigned staff.
+- "Mark ready" on all units → order Ready → notification prepared (`ready`). Some units → `partial_ready` message listing ready garments.
+- "Deliver" requires confirmation; shows outstanding balance prominently; **does not** mark payment complete. Option to record a payment in the same dialog (a separate payment row).
+- Filters: pending (Received), active (Received + In Progress), ready, delivered, overdue (due date passed and not delivered).
+
+## 6. Payments
+
+Advance at bill save, additional payments any time, method from configurable list. Corrections by owner only: reversal with reason + audit, then a new entry. Payment history shown on bill, order and customer profile.
+
+## 7. Notifications (WhatsApp click-to-chat)
+
+1. Event occurs (bill saved, ready, partial ready, reminder due, payment pending, birthday).
+2. Service builds message from a template (English/Telugu) and an `event_key`; if a notification with that key exists, it is reused, never duplicated.
+3. UI shows "Send on WhatsApp" → opens `https://wa.me/<digits>?text=<urlencoded>` and records `opened`.
+4. Owner may tap "Mark as sent" → `confirmed_sent`. Opening WhatsApp is never reported as delivered.
+
+## 8. Bill search
+
+Search by bill number, customer name, phone, customer ID. Result page for a bill shows **everything**: digital bill, original cash-bill photo, customer, garments with **exact snapshot measurements** per piece, stitching instructions, original measurement photos, payments, outstanding, order + garment status, notification history.
+
+## 9. Backup and restore
+
+- Backup: SQLite online backup API → consistent copy, plus all uploads, plus `manifest.json` (counts, SHA‑256 of every file, app + schema version) → one zip in the backup folder. Manual button + optional daily automatic backup on first start of the day.
+- Restore (owner only): verify manifest and hashes → take a safety backup of current data → restore into a staging folder → open and integrity-check (`PRAGMA integrity_check`, row counts, files present) → swap in → audit event. Tested end-to-end in CI with fake data.

@@ -1,0 +1,66 @@
+# Implementation plan
+
+Status: **Phase 0 complete when the owner approves the architecture.** No feature
+code is written before that review. Each phase ends with: tests green → docs
+updated → `git diff` reviewed → commit (author `shivaraj4791`) → push → short report.
+A phase never starts while the previous phase has failing critical tests.
+
+## Phase 0 — Project setup (this commit)
+Repository inspected (empty), reference documents checked (missing), architecture,
+database design, workflows, CLAUDE.md, four skills, this plan, OCR evaluation plan, `.gitignore`.
+
+## Phase 1 — Foundation
+- `create_app()`, config (dev/test/prod), waitress `run.py` (127.0.0.1 default; `--lan` flag).
+- SQLAlchemy models for users, shop_settings, sequences, configurable lists, audit_events; first migration; SQLite pragmas; seed command (`flask tms init` creates owner account interactively, seeds occasions/categories/payment methods/garment names — **no rates, no fake customers**).
+- Auth: login/logout, hashing, lockout, session timeout, CSRF, role decorator.
+- Base layout: blue/white theme tokens, 14-section navigation, mobile bottom bar, vendored Bootstrap.
+- Dashboard shell showing only real counts (zero on an empty DB, no sample data).
+- Settings: shop identity, timings, holiday, bill number start/format, units, upload limit.
+- Tests: app factory, login/CSRF, settings round-trip, sequence concurrency, pragmas on.
+
+## Phase 2 — Customers and measurements
+- Customer register/edit/deactivate, customer code, duplicate mobile warning, search (name, phone, ID, bill no).
+- Measurement templates (seeded from the reference sheet after review), profiles with versions, history view, previous retrieval, printable sheet.
+- Snapshot service + immutability triggers.
+- Tests: register, duplicate number, search by name/phone, add Shirt/Pant, retrieve previous, update latest, snapshots never change.
+
+## Phase 3 — Billing
+- New Bill screen (layout per `workflows.md`), garment rows, rates from Settings, per-piece measurements, occasion.
+- Atomic save: number + bill + items + units + snapshots + order + advance.
+- Payments (advance, additional, reversal by owner), outstanding balance, cancellation (number kept).
+- Printable bill (HTML print CSS matching the original) + PDF (ReportLab).
+- Bill search page with full detail.
+- Tests: create bill, unique number, multiple garments, calculations, advance, partial payments, outstanding, cancelled number not reused; Playwright New Bill happy path.
+
+## Phase 4 — Order management
+- Order list with filters (pending, active, ready, delivered, overdue), garment-unit status, staff assignment, status history, Ready for Delivery page, Deliver dialog.
+- Tests: change status, unit ready, overall ready, partial ready, delivered (payments unchanged).
+
+## Phase 5 — Camera and AI
+- Run the OCR evaluation (`ocr-evaluation-plan.md`) on the real reference images first; record results in `docs/ocr-evaluation-results.md`; pick configuration.
+- Upload pipeline (validation, protected storage, SHA‑256), camera UI inside New Bill (heading, Shirt, Pant, other garments), crop/rotate/enhance/remove.
+- `services/ocr/` modules, background processing, review screen with confidence, confirm-before-apply, historical import mode with duplicate detection and manual matching.
+- Tests: upload/validate/save/preview, recognition on fixture images (synthetic, no real customers), routing Shirt vs Pant, nothing saved without confirmation, import keeps original number and date.
+
+## Phase 6 — Notifications
+- Message templates (EN/TE), event keys, WhatsApp URL builder, status ladder, reminders list (delivery due, pending payments, birthdays).
+- Tests: correct URL/encoding, duplicate prevention, status recording.
+
+## Phase 7 — Business features
+- Inventory, staff, expenses, reports & charts (real data only, date filters), loyalty (visit/bill counts), Telugu translations.
+
+## Phase 8 — Final testing and delivery
+- Security review (auth, CSRF, uploads, path traversal, access control), full Playwright run (desktop + mobile viewport), backup/restore round-trip with attachments, docs, Windows setup guide (Python install, venv, `run.bat`, desktop shortcut, daily backup), optional LAN setup guide.
+
+## Mandatory test matrix (owner's list → phase)
+
+| Area | Tests | Phase |
+|---|---|---|
+| Customers | register, duplicate number, search by name, search by phone | 2 |
+| Billing | create, unique number, multiple garments, calculations, advance, partial payments, outstanding | 3 |
+| Measurements | add Shirt, add Pant, retrieve previous, update latest, snapshots unchanged | 2–3 |
+| Camera/OCR | capture/upload, validate, save attachment, preview, recognize, route to garment, require verification | 5 |
+| Bill search | by number, original bill image, digital bill, correct measurements, measurement photos | 3, 5 |
+| Orders | change status, unit ready, overall ready, partial ready, delivered | 4 |
+| Notifications | WhatsApp URL, duplicate prevention, action records | 6 |
+| Data | backup DB, backup photos, restore DB, verify records + attachments | 8 (backup service built in 3) |

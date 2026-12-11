@@ -1,0 +1,53 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# --- Secrets and local config (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+instance/
+
+# --- Shop data: databases, uploads, backups (never commit) ---
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+uploads/
+backups/
+*.zip
+*.tar.gz
+
+# --- Reference documents: real shop paperwork stays local ---
+references/*
+!references/README.md
+
+# --- OCR models and evaluation data (large / private) ---
+models/
+ocr_eval/data/
+ocr_eval/results/
+
+# --- Playwright / test output ---
+test-results/
+playwright-report/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
