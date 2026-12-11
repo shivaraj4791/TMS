@@ -142,6 +142,8 @@ Expenses · Reports & Analytics · Reminders & Notifications · Settings & Backu
 | D12 | Notifications have a unique **event key**; status ladder Prepared → WhatsApp opened → Manually confirmed sent → Provider confirmed | Prevents duplicates; honest reporting |
 | D13 | Binds to `127.0.0.1` by default; LAN mode is an explicit setting/flag with a warning | Not exposed publicly by default |
 | D14 | Mobile capture uses `<input type="file" accept="image/*" capture="environment">` as the primary path; `getUserMedia` live preview only on secure contexts | `getUserMedia` needs HTTPS on LAN; the file input works over plain HTTP |
+| D16 | Measurement templates are **ordered position lists** (the paper slips are unlabelled sequences); owner names positions in Settings; quick sequence entry `38-36¼-41½` splits into fields | Matches how the proprietor writes |
+| D17 | Bill number is also the measurement-slip number (same serial on paper); import links bill ↔ slips by number first | Mirrors the paper book |
 | D15 | Shop identity, timings, holiday, rates, occasions, categories, payment methods, units, bill-number start, templates all live in the database and are editable in Settings | Nothing business-specific hardcoded |
 
 ## 7. Security model (summary; details in CLAUDE.md)
@@ -154,7 +156,7 @@ Expenses · Reports & Analytics · Reminders & Notifications · Settings & Backu
 
 ## 8. Open questions for the owner (recorded as settings, not invented)
 
-1. Reference images are **not yet in the repository** — field lists for the bill and measurement templates wait on them (see `reference-documents.md`).
+1. Reference images received; findings in `reference-documents.md`. Open: the meaning of each measurement position, circled numbers and the `c` suffix on the slips.
 2. Highest paper bill number in use (sets the first digital bill number).
 3. Bill number format (plain number, or prefix such as a year).
 4. Garment rates — entered by the owner in Settings; no defaults are invented.

@@ -11,6 +11,9 @@ Source of truth for *what the shop needs*. If code disagrees with this file, the
 - Shop details (name, proprietor, brand "Slimfit", phones, address, timings 10 AM–8 PM, Sunday holiday) are **settings**, editable in Settings & Backup. Never hardcode them in templates.
 - Unknown details (rates, bill number start, units, staff roles) are settings left empty until the owner fills them. Never invent values.
 
+## Printed bill (from the original)
+Header: Prop : Markandeya · CASH BILL · phones · M/Slimfit badge · MARKANDEYA TAILORS · address. Fields: No. (red), Date, Sree (name), tagline "We make a latest fashions", printed garment list, AMOUNT (Rs | Ps), Total, Advance, Balance. Footer: timings, Sunday holiday, Delivery Date … 8-00 pm, Telugu 30-day note, Thank you!, Signature. All texts come from settings.
+
 ## Customers
 - Fields: customer code (unique, generated), full name, mobile (TEXT), address, registration date, category, notes, optional birthday.
 - Category (New, Regular, configurable others) is permanent on the customer. **Occasion is per bill** and is never stored as a category.
@@ -34,6 +37,7 @@ Source of truth for *what the shop needs*. If code disagrees with this file, the
 ## Measurements
 - Templates per garment (Shirt, Pant, Jeans, Safari, Suit, Lalachi, West Coat, Sherwani) with custom fields; field lists come from the owner's measurement sheet. Keep the separate PANT and SHIRT sheet concept.
 - Two record types: **customer profile** (versioned; latest + history) and **immutable snapshot** per billed garment (copied values). Updating a profile never changes any bill.
+- Paper slips are unlabelled ordered sequences; templates are ordered positions the owner names. Bill number = slip number.
 - Values keep the text as written (e.g. 15½) plus a normalized decimal string and unit.
 
 ## Orders

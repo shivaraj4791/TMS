@@ -15,7 +15,7 @@ Layout target (desktop, 1366×768): two columns, no long scroll for a 2–3 garm
 
 - **Header strip:** "New Bill" + 📷 camera icon · auto bill number (shown as *next number*, confirmed only on save) · bill date · occasion selector · expected delivery date.
 - **Customer panel (left):** one search box (name / phone / customer ID / bill no). Selecting a customer shows category, outstanding balance, last bills, last occasion, and *"Use previous measurements"* per garment. "New customer" opens inline fields (name, mobile, address, category) with live duplicate-mobile warning.
-- **Garments (centre):** rows of garment type · qty · rate (pre-filled from Settings, editable) · amount (read-only). Each row expands to its measurement block with a 📷 icon, "Previous measurements" button, design instructions, notes, and "pieces differ" toggle that splits measurements per piece.
+- **Garments (centre):** rows of garment type · qty · rate (pre-filled from Settings, editable) · amount (read-only). Each row expands to its measurement block with a 📷 icon, a quick sequence box (type the values as written on the slip, e.g. `38-36¼-41½`, split into ordered fields), "Previous measurements" button, design instructions, notes, and "pieces differ" toggle that splits measurements per piece.
 - **Totals (right, sticky):** subtotal · discount · final · advance + method · balance. Totals are previewed in JS and **recomputed authoritatively on the server** at save.
 - **Save** → one transaction: number from sequence, bill, items, garment units, measurement snapshots, profile update (if owner ticks "update customer's latest measurements"), order (status Received), advance payment, audit event. Then show the saved bill with Print and "Send on WhatsApp" (bill saved / order confirmation).
 
@@ -44,7 +44,7 @@ Triggered by "Scan existing cash bill". The form switches to **Import old bill**
 2. Owner verifies. Bill number and date are **kept as written**; no new number is consumed.
 3. Duplicate checks: same `bill_no` already imported, same image SHA‑256, or same customer + date + total → stop and show the existing record.
 4. Customer matching: by phone, then name; if unclear the owner picks or creates.
-5. Linking a measurement sheet: suggested by customer + date proximity; if unclear the owner matches manually or leaves it unlinked.
+5. Linking a measurement sheet: matched first by the **same serial number** (paper slips and bill share it), then customer + date; if unclear the owner matches manually or leaves it unlinked.
 6. Saved with `is_historical = 1`. An order is created with status chosen by the owner (default *Delivered*), so it never appears in the active queue by accident. Snapshots are created from the linked sheet if confirmed.
 
 ## 5. Orders and readiness

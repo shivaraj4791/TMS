@@ -28,6 +28,13 @@ Read `docs/ocr-evaluation-plan.md` and `docs/workflows.md` §3–4 first.
 
 All engines implement `OcrEngine` in `interfaces.py`; tests use a `FakeOcrEngine` with scripted output.
 
+## How the paper slips look (see docs/reference-documents.md)
+- PANT and SHIRT boxes side by side, each with the red serial = bill number.
+- Values are **unlabelled ordered sequences**: Pant separated by `-`, Shirt by `,`. Position = meaning; map by template position, never by guessing.
+- Circled values and letter suffixes (`15½c`) are markers: keep them in `marker`.
+- Struck-through/overwritten values → uncertain. Telugu/English notes and drawings → notes + original photo, not parsed as measurements.
+- The example values on the reference photo are illustrations only: never use them as fixtures or defaults.
+
 ## Values
 - Accept integers, decimals and fractions: `15`, `15.5`, `15 1/2`, `15½`, `15-1/2`. Normalize to a decimal **string**; keep the original text.
 - Unit from the template/settings; never assume silently.

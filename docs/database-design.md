@@ -57,7 +57,7 @@ expenses, shop_settings, audit_events
 
 **measurement_templates** — `garment_type_id`, `version`, `is_current`. A template version is never edited after use; changes create a new version.
 
-**measurement_template_fields** — `template_id`, `field_key`, `label`, `label_te`, `section` (e.g. `pant`, `shirt` for Safari/Suit which combine both), `sort_order`, `input_kind` (`length`|`text`|`choice`), `is_required`, `ocr_aliases_json`. **Field lists are filled from the owner's measurement sheet once supplied**; none are invented.
+**measurement_template_fields** — `template_id`, `position` (order on the paper slip), `field_key`, `label` (NULL until the owner names it; shown as "Pant 3"), `label_te`, `marker_kind` (none|circled|suffix), `section` (e.g. `pant`, `shirt` for Safari/Suit which combine both), `sort_order`, `input_kind` (`length`|`text`|`choice`), `is_required`, `ocr_aliases_json`. Paper slips are unlabelled ordered sequences (see `reference-documents.md` §3), so fields are defined by position and named by the owner; none are invented.
 
 ### Customers and measurements
 
@@ -69,7 +69,7 @@ Indexes: `phone_e164`, `lower(full_name)`, `customer_code`.
 Unique `(customer_id, garment_type_id, version)`; partial unique index `(customer_id, garment_type_id) WHERE is_latest = 1`.
 Updating measurements inserts a **new version** and flips `is_latest` in one transaction — earlier versions remain as history.
 
-**profile_values** — `profile_id`, `field_key`, `label` (copied), `value_text`, `value_decimal`, `unit`. Unique `(profile_id, field_key)`.
+**profile_values** — `profile_id`, `field_key`, `position`, `label` (copied), `value_text`, `value_decimal`, `unit`, `marker` (e.g. `circled`, `c`). Unique `(profile_id, field_key)`.
 
 ### Bills
 
@@ -98,7 +98,7 @@ Outstanding balance is **derived**: `final_paise − Σ(non-reversed payments)`;
 **garment_units** — one row per piece: `bill_item_id`, `unit_no` (1..qty), `status` (`received`|`in_progress`|`ready`|`delivered`|`cancelled`), `assigned_staff_id NULL`, `snapshot_id NULL` (overrides the item snapshot when this piece's measurements differ), `ready_at`, `delivered_at`.
 
 **measurement_snapshots** — immutable (type B). `customer_id`, `garment_type_id`, `template_id`, `unit`, `measured_on`, `design_notes`, `notes`, `source_profile_id NULL` (provenance only), `source_attachment_id NULL`, `created_at`.
-**snapshot_values** — `snapshot_id`, `field_key`, `label`, `value_text`, `value_decimal`, `unit`.
+**snapshot_values** — `snapshot_id`, `field_key`, `position`, `label`, `value_text`, `value_decimal`, `unit`, `marker`.
 SQLite triggers:
 ```sql
 CREATE TRIGGER snapshot_no_update BEFORE UPDATE ON measurement_snapshots

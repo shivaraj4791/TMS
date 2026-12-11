@@ -23,9 +23,7 @@ wrong readings are flagged and corrected by a person, never silently saved.
 | Handwriting (numbers, fractions, short words) | PaddleOCR recognition; TrOCR (handwritten, base and large) on cropped value regions |
 | Combined | Template-guided: locate printed labels → crop the value area beside each label → recognize handwriting in that crop only |
 
-Template-guided extraction is expected to matter most, because the measurement
-sheet is a fixed printed form: knowing *which label* a value sits beside is what
-keeps Shirt and Pant values apart.
+The slips have no per-value labels, so the separate PANT and SHIRT boxes (printed headings) are what keep Shirt and Pant values apart, and the **order** of values is what maps them to fields. The red printed serial links slips to the bill.
 
 ## 3. Metrics
 
@@ -53,4 +51,4 @@ Per configuration, on the labelled set:
 
 ## 6. Status
 
-Not started: reference images have not been supplied yet (see `reference-documents.md`). Runs in Phase 5.
+Reference images received 2026-12-11 (`reference-documents.md`). Key findings for OCR: slips are unlabelled positional sequences separated by `-` (Pant) or `,` (Shirt); stacked handwritten fractions (¼ ½ ¾); circled values; letter suffixes; struck-through corrections; mixed English/Telugu notes and drawings; red printed serial on both slips and bill. Extraction therefore = find the serial (printed red digits) + split the handwritten sequence into ordered values; fraction glyphs are the main accuracy risk. More sample pages are needed for a meaningful evaluation. Runs in Phase 5.
