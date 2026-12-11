@@ -37,7 +37,7 @@ Header: Prop : Markandeya · CASH BILL · phones · M/Slimfit badge · MARKANDEY
 ## Measurements
 - Templates per garment (Shirt, Pant, Jeans, Safari, Suit, Lalachi, West Coat, Sherwani) with custom fields; field lists come from the owner's measurement sheet. Keep the separate PANT and SHIRT sheet concept.
 - Two record types: **customer profile** (versioned; latest + history) and **immutable snapshot** per billed garment (copied values). Updating a profile never changes any bill.
-- Paper slips are unlabelled ordered sequences; templates are ordered positions the owner names. Bill number = slip number.
+- Paper slips are unlabelled ordered sequences; templates are ordered positions the owner names. Bill number = slip number (the red serial identifies the customer's order). Circled numbers on slips = number of pieces. Safari/Suit/Lalachi use the Shirt/Pant slips with a garment note.
 - Values keep the text as written (e.g. 15½) plus a normalized decimal string and unit.
 
 ## Orders

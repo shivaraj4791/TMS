@@ -77,13 +77,26 @@ Observed on the example page (values are examples only):
 
 ### Design consequences
 1. **Measurements are positional.** The order of values on the slip is the meaning. Templates are therefore **ordered field lists**; the owner names each position in Settings (e.g. position 1 = …). Until named, fields display as "Pant 1, Pant 2 …" — no names are invented.
-2. The template stores, per position, an optional **marker** (circled value, letter suffix like `c`) so these are captured, not lost.
+2. Circled numbers are piece counts (owner answer, §4) and go to quantity; other markers such as a letter suffix (`c`) are kept in a `marker` field so they are not lost.
 3. Entry screen offers a **quick sequence entry box** (type `38-36¼-41½…` exactly as on paper) that is split into the ordered fields, plus the normal per-field form. Both produce the same stored values.
 4. Free-text notes (English/Telugu) and **drawings** are kept as text notes plus the original photo; OCR will not try to interpret drawings.
 5. Lalachi, Safari, Suit etc. appear to be written on the Shirt/Pant slips with a garment note; whether each needs its own position list is an owner question.
 6. Struck-through values: OCR must flag the whole field as uncertain.
 
-## 4. Questions for the owner
+## 4. Owner answers (2026-12-11)
+
+- **Circled numbers = number of pieces** (how many shirts / pants). In the app they map to the garment **quantity**; OCR suggests the circled number as quantity and it is confirmed like any other value.
+- **Safari, Suit, Lalachi (and similar) are written on the same SHIRT / PANT slips**, with the garment name noted beside the serial (e.g. "(lalchi)"). So these garments reuse the Shirt slip positions (upper garment) and/or Pant slip positions (lower garment); each garment type is configured in Settings with which slip section(s) it uses.
+- **The red serial number identifies the customer's order** on both the slips and the bill. The digital bill number plays the same role and is printed on the digital bill and the printable measurement slips.
+
+## 5. Still open
+
+1. Meaning of each position on the PANT slip and the SHIRT slip (until named, shown as "Pant 1…", "Shirt 1…").
+2. Meaning of the `c` suffix after a Shirt value.
+3. Highest paper bill number currently in use (to set `bill.number_start`).
+4. An English version of the 30-day note, if wanted.
+
+## (Original questions)
 
 1. What does each position mean on the PANT slip, and on the SHIRT slip (in order)?
 2. What do the **circled numbers** mean (the circled value in the Pant line, the circled count beside the garment, the circled number at the bottom)?

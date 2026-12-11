@@ -53,7 +53,7 @@ expenses, shop_settings, audit_events
 
 **payment_methods** — `name UNIQUE`, `is_active`. Seed: Cash, UPI. Others configurable.
 
-**garment_types** — `code UNIQUE`, `name`, `name_te`, `default_rate_paise INTEGER NULL` (no invented defaults; NULL until owner sets it), `measurement_template_id`, `is_active`, `sort_order`. Seed names: Pant, Shirt, Jeans, Safari, Suit, Lalachi, West Coat, Sherwani; "Custom" handled per bill item.
+**garment_types** — `code UNIQUE`, `name`, `name_te`, `default_rate_paise INTEGER NULL` (no invented defaults; NULL until owner sets it), `measurement_template_id`, `slip_sections` (`shirt`, `pant` or both — Safari/Suit/Lalachi are written on the Shirt/Pant slips), `is_active`, `sort_order`. Seed names: Pant, Shirt, Jeans, Safari, Suit, Lalachi, West Coat, Sherwani; "Custom" handled per bill item.
 
 **measurement_templates** — `garment_type_id`, `version`, `is_current`. A template version is never edited after use; changes create a new version.
 
