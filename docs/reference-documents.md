@@ -56,7 +56,7 @@ digital bill keeps the original look; quantity is shown beside the garment name.
 - `bill.uncollected_days` = 30 (used for a reminder/overdue-collection flag; no automatic action)
 - `shop.delivery_time_default` = "8:00 PM" (printed after the delivery date)
 - `shop.logo` = uploaded logo image (owner may supply a clean scan; otherwise a text badge "M · Slimfit")
-- `bill.number_start` — paper books are around **47327**, so the first digital number must be set by the owner above the highest paper number in use, to avoid collisions.
+- `bill.number_start` — set at initial setup to (last paper bill number + 1); e.g. 47328 only if 47327 is confirmed as the last paper bill.
 - `bill.number_format` — plain 5+ digit number by default, like the paper books.
 
 ### Visual identity
@@ -77,23 +77,27 @@ Observed on the example page (values are examples only):
 
 ### Design consequences
 1. **Measurements are positional.** The order of values on the slip is the meaning. Templates are therefore **ordered field lists**; the owner names each position in Settings (e.g. position 1 = …). Until named, fields display as "Pant 1, Pant 2 …" — no names are invented.
-2. Circled numbers are piece counts (owner answer, §4) and go to quantity; other markers such as a letter suffix (`c`) are kept in a `marker` field so they are not lost.
+2. Circled numbers and letter suffixes are kept as `marker` values on the field; only a circled number beside a garment name is suggested as quantity (owner decision, §4).
 3. Entry screen offers a **quick sequence entry box** (type `38-36¼-41½…` exactly as on paper) that is split into the ordered fields, plus the normal per-field form. Both produce the same stored values.
 4. Free-text notes (English/Telugu) and **drawings** are kept as text notes plus the original photo; OCR will not try to interpret drawings.
 5. Lalachi, Safari, Suit etc. appear to be written on the Shirt/Pant slips with a garment note; whether each needs its own position list is an owner question.
 6. Struck-through values: OCR must flag the whole field as uncertain.
 
-## 4. Owner answers (2026-12-11)
+## 4. Owner decisions (2026-12-12, supersedes the 2026-12-11 reading)
 
-- **Circled numbers = number of pieces** (how many shirts / pants). In the app they map to the garment **quantity**; OCR suggests the circled number as quantity and it is confirmed like any other value.
-- **Safari, Suit, Lalachi (and similar) are written on the same SHIRT / PANT slips**, with the garment name noted beside the serial (e.g. "(lalchi)"). So these garments reuse the Shirt slip positions (upper garment) and/or Pant slip positions (lower garment); each garment type is configured in Settings with which slip section(s) it uses.
-- **The red serial number identifies the customer's order** on both the slips and the bill. The digital bill number plays the same role and is printed on the digital bill and the printable measurement slips.
+1. **The red number is the common order/bill reference.** A cash bill and its Shirt and Pant measurement slips must share the same number. In the app the bill number is printed on the digital bill and on every printable slip of that bill, and import links slips to bills by it.
+2. **Circled numbers are not automatically quantities.** Only a circled number written **beside a garment name** (e.g. "Lalachi (1)") is suggested as that garment's quantity. Circled numbers **inside a measurement entry** are preserved exactly (value + `circled` marker, or as a note) until the owner verifies their meaning. Interpretation is a configurable setting, never hardcoded.
+3. **Safari, Suit, Lalachi and other garments work inside the Shirt and Pant measurement workflow**, each as its own garment type with its own quantity and instructions. Which slip section(s) a garment uses (Shirt, Pant or both) is configured per garment type.
+4. **Measurement meanings are not confirmed.** Fields use editable generic labels (Pant 1, Pant 2 …, Shirt 1, Shirt 2 …); the owner can rename them and change how many positions each slip has in Settings.
+5. **The first digital bill number is set during initial setup.** 47327 is only the number on the example page, not a confirmed last number. If the owner confirms 47327 as the last paper bill, the setting is 47328. The sequence must never start at or below a number already used.
+
+General rule: any uncertain business rule becomes a setting instead of a hardcoded assumption.
 
 ## 5. Still open
 
-1. Meaning of each position on the PANT slip and the SHIRT slip (until named, shown as "Pant 1…", "Shirt 1…").
-2. Meaning of the `c` suffix after a Shirt value.
-3. Highest paper bill number currently in use (to set `bill.number_start`).
+1. Meaning of each position on the PANT and SHIRT slips.
+2. Meaning of circled numbers inside measurement entries, and of the `c` suffix.
+3. Last paper bill number (entered at initial setup).
 4. An English version of the 30-day note, if wanted.
 
 ## (Original questions)

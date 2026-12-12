@@ -31,7 +31,7 @@ All engines implement `OcrEngine` in `interfaces.py`; tests use a `FakeOcrEngine
 ## How the paper slips look (see docs/reference-documents.md)
 - PANT and SHIRT boxes side by side, each with the red serial = bill number.
 - Values are **unlabelled ordered sequences**: Pant separated by `-`, Shirt by `,`. Position = meaning; map by template position, never by guessing.
-- Circled numbers are **piece counts** (owner): suggest them as the garment quantity, never as a measurement. Letter suffixes (`15½c`) are kept in `marker`.
+- Only a circled number **beside a garment name** (e.g. "Lalachi (1)") is suggested as quantity. Circled numbers **inside measurement entries** are preserved as the value with a `circled` marker (or a note) until verified. Letter suffixes (`15½c`) are kept in `marker`.
 - Safari/Suit/Lalachi are written on the Shirt/Pant slips with a garment note beside the serial; route by that note plus the garment's configured slip sections.
 - Struck-through/overwritten values → uncertain. Telugu/English notes and drawings → notes + original photo, not parsed as measurements.
 - The example values on the reference photo are illustrations only: never use them as fixtures or defaults.
