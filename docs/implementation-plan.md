@@ -9,9 +9,12 @@ A phase never starts while the previous phase has failing critical tests.
 Repository inspected (empty), reference documents checked (missing), architecture,
 database design, workflows, CLAUDE.md, four skills, this plan, OCR evaluation plan, `.gitignore`.
 
-## Phase 1 — Foundation
+## Phase 1 — Foundation  ✅ done 2026-12-12
+Delivered: app factory, SQLite pragmas + `BEGIN IMMEDIATE` helper, migration `0001`, one-time setup wizard (owner, shop details, first bill number, default lists, no rates), login with lockout and idle timeout, owner/staff roles, CSRF, security headers, 14-section navigation (unbuilt sections say which phase builds them), dashboard (real next bill number and setup checklist only), Settings (shop, bill wording/numbering, measurement rules, security, system, lists, logins). 76 tests (71 pytest + 5 Playwright).
+
+Planned scope:
 - `create_app()`, config (dev/test/prod), waitress `run.py` (127.0.0.1 default; `--lan` flag).
-- SQLAlchemy models for users, shop_settings, sequences, configurable lists, audit_events; first migration; SQLite pragmas; seed command (`flask tms init` creates owner account interactively, seeds occasions/categories/payment methods/garment names — **no rates, no fake customers**).
+- SQLAlchemy models for users, shop_settings, sequences, configurable lists, audit_events; first migration; SQLite pragmas; first-run setup wizard (owner account, shop details, first bill number; seeds occasions/categories/payment methods/garment names — **no rates, no fake customers**).
 - Auth: login/logout, hashing, lockout, session timeout, CSRF, role decorator.
 - Base layout: blue/white theme tokens, 14-section navigation, mobile bottom bar, vendored Bootstrap.
 - Dashboard shell showing only real counts (zero on an empty DB, no sample data).

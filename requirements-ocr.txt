@@ -1,0 +1,2 @@
+# Optional OCR stack. Added and pinned in Phase 5 after the OCR evaluation
+# (docs/ocr-evaluation-plan.md). The app runs without these packages.

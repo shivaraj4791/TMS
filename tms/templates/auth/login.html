@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Log in') }}{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <main class="auth-card">
+    {% include "_macros/bill_head.html" %}
+    {% include "_macros/flashes.html" %}
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label" for="username">{{ _('Username') }}</label>
+        <input class="form-control form-control-lg" id="username" name="username" autocomplete="username" autocapitalize="none" required autofocus>
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="password">{{ _('Password') }}</label>
+        <input class="form-control form-control-lg" id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary btn-lg w-100" type="submit">{{ _('Log in') }}</button>
+    </form>
+  </main>
+</div>
+{% endblock %}

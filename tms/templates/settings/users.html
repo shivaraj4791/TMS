@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Logins') }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('settings.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ _('Settings') }}</a>
+<h1 class="page-title mt-2">{{ _('Logins') }}</h1>
+<p class="page-lead">{{ _('Staff can make bills, measurements and orders. Only owners can change settings, cancel bills, correct payments and restore backups.') }}</p>
+<section class="panel"><div class="panel-body">
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>{{ _('Name') }}</th><th>{{ _('Username') }}</th><th>{{ _('Role') }}</th><th>{{ _('Status') }}</th><th>{{ _('Reset password') }}</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.display_name }}</td><td>{{ u.username }}</td>
+      <td>{{ _('Owner') if u.is_owner else _('Staff') }}</td>
+      <td>{% if u.is_active_user %}<span class="badge badge-soft">{{ _('On') }}</span>{% else %}<span class="badge badge-off">{{ _('Off') }}</span>{% endif %}</td>
+      <td>
+        <form method="post" class="d-flex gap-1" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="reset"><input type="hidden" name="user_id" value="{{ u.id }}">
+          <input class="form-control form-control-sm" type="password" name="password" placeholder="{{ _('New') }}" aria-label="{{ _('New password for %(u)s', u=u.username) }}" autocomplete="new-password">
+          <input class="form-control form-control-sm" type="password" name="confirm" placeholder="{{ _('Again') }}" aria-label="{{ _('Repeat new password for %(u)s', u=u.username) }}" autocomplete="new-password">
+          <button class="btn btn-outline-primary btn-sm" type="submit">{{ _('Reset') }}</button>
+        </form>
+      </td>
+      <td>{% if u.id != current_user.id %}
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="toggle"><input type="hidden" name="user_id" value="{{ u.id }}">
+          <button class="btn btn-outline-primary btn-sm" type="submit">{{ _('Switch off') if u.is_active_user else _('Switch on') }}</button>
+        </form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="panel"><div class="panel-head"><h2>{{ _('Add a login') }}</h2></div><div class="panel-body">
+  <form method="post" class="row g-3" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="create">
+    <div class="col-md-4"><label class="form-label" for="display_name">{{ _('Name') }}</label><input class="form-control" id="display_name" name="display_name"></div>
+    <div class="col-md-4"><label class="form-label" for="username">{{ _('Username') }}</label><input class="form-control" id="username" name="username" autocapitalize="none"></div>
+    <div class="col-md-4"><label class="form-label" for="role">{{ _('Role') }}</label>
+      <select class="form-select" id="role" name="role"><option value="staff">{{ _('Staff') }}</option><option value="owner">{{ _('Owner') }}</option></select></div>
+    <div class="col-md-4"><label class="form-label" for="password">{{ _('Password') }}</label><input class="form-control" id="password" name="password" type="password" autocomplete="new-password"></div>
+    <div class="col-md-4"><label class="form-label" for="confirm">{{ _('Type it again') }}</label><input class="form-control" id="confirm" name="confirm" type="password" autocomplete="new-password"></div>
+    <div class="col-12"><button class="btn btn-primary" type="submit">{{ _('Add login') }}</button></div>
+  </form>
+</div></section>
+{% endblock %}

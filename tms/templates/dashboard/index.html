@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Dashboard') }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _('Dashboard') }}</h1>
+<p class="page-lead">
+  <span class="status-dot status-{{ today.state }}" aria-hidden="true"></span>
+  {% if today.state == 'open' %}{{ _('Open now') }}{% elif today.state == 'holiday' %}{{ _('Weekly holiday today') }}{% else %}{{ _('Closed now') }}{% endif %}
+  · {{ today.now.strftime('%A, %d %B %Y') }} · {{ _('Timings %(o)s – %(c)s', o=today.opens, c=today.closes) }}
+</p>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <section class="panel h-100">
+      <div class="panel-head"><h2>{{ _('Next bill') }}</h2></div>
+      <div class="panel-body">
+        {% if next_bill %}
+        <div><span class="serial-label">No.</span> <span class="serial serial-big" data-testid="next-bill">{{ next_bill }}</span></div>
+        <p class="text-body-secondary mt-2 mb-3">{{ _('The bill and its Shirt and Pant slips will all carry this number.') }}</p>
+        {% endif %}
+        <a class="btn btn-primary" href="{{ url_for('sections.new_bill') }}"><i class="bi bi-receipt" aria-hidden="true"></i> {{ _('New Bill') }}</a>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-7">
+    <section class="panel h-100">
+      <div class="panel-head"><h2>{{ _('Before your first bill') }}</h2></div>
+      <div class="panel-body">
+        <ul class="checklist">
+          {% for item in checklist %}
+          <li>
+            <i class="bi {{ 'bi-check-circle-fill' if item.done else 'bi-circle' }}" aria-hidden="true"></i>
+            <div><strong>{{ item.label }}</strong><br><span class="text-body-secondary">{{ item.detail }}</span></div>
+            {% if current_user.is_owner %}<a href="{{ url_for(item.endpoint, **item.args) }}">{{ _('Open') }}</a>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="panel mt-3">
+  <div class="panel-head"><h2>{{ _('Business figures') }}</h2></div>
+  <div class="panel-body">
+    <p class="mb-0 text-body-secondary">{{ _('Customer, order, collection and festival figures appear here once customers and bills are recorded. They are always counted from your saved records.') }}</p>
+  </div>
+</section>
+{% endblock %}

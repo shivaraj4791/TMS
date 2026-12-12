@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Settings & Backup') }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _('Settings & Backup') }}</h1>
+<p class="page-lead">{{ _('Shop details, bill numbers, rates and lists. Changes are recorded with your name.') }}</p>
+<div class="settings-grid">
+  <a href="{{ url_for('settings.bill_number') }}"><strong>{{ _('Bill number') }}</strong>
+    <span>{% if seq %}{{ _('Next bill: %(n)s', n=seq.next_value) }}{% endif %}</span></a>
+  {% for key, title, text in groups %}
+  <a href="{{ url_for('settings.group', group=key) }}"><strong>{{ _(title) }}</strong><span>{{ _(text) }}</span></a>
+  {% endfor %}
+  {% for key, (model, title, text) in lists.items() %}
+  <a href="{{ url_for('settings.list_page', list_key=key) }}"><strong>{{ _(title) }}</strong><span>{{ _(text) }}</span></a>
+  {% endfor %}
+  <a href="{{ url_for('settings.users') }}"><strong>{{ _('Logins') }}</strong><span>{{ _('Owner and staff accounts.') }}</span></a>
+  <a href="#" aria-disabled="true" class="opacity-75"><strong>{{ _('Backup and restore') }}</strong>
+    <span>{{ _('Database and photo backups arrive with billing (Phase 3) and are tested in Phase 8.') }}</span></a>
+  <a href="#" aria-disabled="true" class="opacity-75"><strong>{{ _('Measurement slip names') }}</strong>
+    <span>{{ _('Rename Pant 1, Shirt 1 … arrives with measurements (Phase 2).') }}</span></a>
+</div>
+{% endblock %}

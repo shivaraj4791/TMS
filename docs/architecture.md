@@ -144,6 +144,7 @@ Expenses · Reports & Analytics · Reminders & Notifications · Settings & Backu
 | D14 | Mobile capture uses `<input type="file" accept="image/*" capture="environment">` as the primary path; `getUserMedia` live preview only on secure contexts | `getUserMedia` needs HTTPS on LAN; the file input works over plain HTTP |
 | D16 | Measurement templates are **ordered position lists** (the paper slips are unlabelled sequences); owner names positions in Settings; quick sequence entry `38-36¼-41½` splits into fields | Matches how the proprietor writes |
 | D17 | Bill number is also the measurement-slip number (same serial on paper); import links bill ↔ slips by number first | Mirrors the paper book |
+| D18 | First-run **setup wizard** creates the owner, confirms shop details and asks for the first digital bill number; the bill number can later only move above numbers already used | Owner decision 2026-12-12: start number configurable at setup |
 | D15 | Shop identity, timings, holiday, rates, occasions, categories, payment methods, units, bill-number start, templates all live in the database and are editable in Settings | Nothing business-specific hardcoded |
 
 ## 7. Security model (summary; details in CLAUDE.md)

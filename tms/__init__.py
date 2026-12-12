@@ -1,0 +1,133 @@
+"""MARKANDEYA TAILORS — tailoring management system (Flask app factory)."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+
+from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask_login import current_user, logout_user
+
+from .config import MIGRATIONS_DIR, Config, instance_path, load_or_create_secret_key
+from .extensions import babel, csrf, db, login_manager, migrate
+
+
+def _select_locale():
+    try:
+        from .services import settings
+        return settings.get("system.language")
+    except Exception:  # before the database exists
+        return "en"
+
+
+def create_app(config: type[Config] = Config, overrides: dict | None = None) -> Flask:
+    inst = instance_path()
+    app = Flask(__name__, instance_path=str(inst), instance_relative_config=False)
+    app.config.from_object(config)
+    app.config["SECRET_KEY"] = load_or_create_secret_key(inst)
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{inst / 'tms.db'}"
+    if overrides:
+        app.config.update(overrides)
+
+    from .services import database  # noqa: F401  (registers SQLite pragmas)
+
+    db.init_app(app)
+    migrate.init_app(app, db, directory=str(MIGRATIONS_DIR), render_as_batch=True)
+    csrf.init_app(app)
+    babel.init_app(app, locale_selector=_select_locale)
+    login_manager.init_app(app)
+    login_manager.login_view = "auth.login"
+    login_manager.login_message = "Please log in to continue."
+    login_manager.session_protection = "strong"
+
+    from . import models
+
+    @login_manager.user_loader
+    def load_user(user_id: str):
+        return db.session.get(models.User, int(user_id))
+
+    from .blueprints import account, auth, dashboard, sections, settings_bp, setup
+    for bp in (auth.bp, setup.bp, dashboard.bp, sections.bp, settings_bp.bp, account.bp):
+        app.register_blueprint(bp)
+
+    _register_hooks(app)
+    _register_template_helpers(app)
+    _register_errors(app)
+
+    from .cli import register_cli
+    register_cli(app)
+    return app
+
+
+def _register_hooks(app: Flask) -> None:
+    from .services import settings, setup
+
+    open_endpoints = {"auth.login", "setup.wizard", "static"}
+
+    @app.before_request
+    def require_setup_and_idle_timeout():
+        endpoint = request.endpoint or ""
+        if endpoint == "static":
+            return None
+        if not setup.is_complete():
+            if endpoint != "setup.wizard":
+                return redirect(url_for("setup.wizard"))
+            return None
+        if current_user.is_authenticated:
+            now = datetime.now(UTC).timestamp()
+            last = session.get("last_seen")
+            limit = settings.get("security.session_minutes") * 60
+            if last and now - last > limit:
+                logout_user()
+                session.clear()
+                flash("You were logged out after a period of inactivity.", "info")
+                return redirect(url_for("auth.login", next=request.full_path))
+            session["last_seen"] = now
+            session.permanent = True
+        elif endpoint not in open_endpoints:
+            return login_manager.unauthorized()
+        return None
+
+    @app.after_request
+    def security_headers(resp):
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("Referrer-Policy", "same-origin")
+        resp.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; "
+            "font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        )
+        if current_user.is_authenticated:
+            resp.headers.setdefault("Cache-Control", "no-store")
+        return resp
+
+
+def _register_template_helpers(app: Flask) -> None:
+    from .navigation import MOBILE_BAR, NAV
+    from .services import money, settings
+
+    app.jinja_env.filters["inr"] = money.format_inr
+
+    @app.context_processor
+    def inject_globals():
+        try:
+            shop = settings.get_many(["shop.name", "shop.brand", "shop.proprietor"])
+        except Exception:
+            shop = {"shop.name": "MARKANDEYA TAILORS", "shop.brand": "Slimfit", "shop.proprietor": ""}
+        return {"NAV": NAV, "MOBILE_BAR": MOBILE_BAR, "shop": shop}
+
+
+def _register_errors(app: Flask) -> None:
+    for code in (403, 404, 500):
+        def handler(err, code=code):
+            if code == 500:
+                db.session.rollback()
+            return render_template(f"errors/{code}.html"), code
+        app.register_error_handler(code, handler)
+
+    from flask_wtf.csrf import CSRFError
+
+    @app.errorhandler(CSRFError)
+    def csrf_error(err):
+        flash("The form expired. Please try again.", "warning")
+        return redirect(request.referrer or url_for("dashboard.index"))

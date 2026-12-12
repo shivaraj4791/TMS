@@ -1,0 +1,132 @@
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user
+
+from ..extensions import db
+from ..models import ROLES, User
+from ..services import lists, numbering, settings, users
+from ..services.audit import record
+from ..services.errors import ServiceError
+from ..services.money import paise_to_input
+from . import owner_required
+
+bp = Blueprint("settings", __name__, url_prefix="/settings")
+
+
+@bp.route("/")
+@owner_required
+def index():
+    return render_template("settings/index.html", groups=settings.GROUPS, lists=lists.LIST_MODELS,
+                           seq=numbering.get_sequence(numbering.BILL))
+
+
+@bp.route("/group/<group>", methods=["GET", "POST"])
+@owner_required
+def group(group):
+    meta = next((g for g in settings.GROUPS if g[0] == group), None)
+    if meta is None:
+        abort(404)
+    defs = settings.defs_for_group(group)
+    error = None
+    values = settings.get_many([d.key for d in defs])
+    if request.method == "POST":
+        submitted = {d.key: (request.form.get(d.key) if d.kind != "bool" else request.form.get(d.key, "0"))
+                     for d in defs}
+        try:
+            changed = settings.update_many(submitted, current_user.id)
+            db.session.commit()
+        except ServiceError as exc:
+            db.session.rollback()
+            error = str(exc)
+            values = {**values, **submitted}
+        else:
+            flash("Settings saved." if changed else "No changes to save.", "success" if changed else "info")
+            return redirect(url_for("settings.group", group=group))
+    return render_template("settings/group.html", meta=meta, defs=defs, values=values, error=error), \
+        (400 if error else 200)
+
+
+@bp.route("/bill-number", methods=["GET", "POST"])
+@owner_required
+def bill_number():
+    seq = numbering.get_sequence(numbering.BILL)
+    error = None
+    if request.method == "POST":
+        raw = (request.form.get("next_value") or "").strip()
+        try:
+            if not raw.isdigit():
+                raise ServiceError("Enter the next bill number as digits.")
+            old = seq.next_value if seq else None
+            numbering.set_start(numbering.BILL, int(raw))
+            record(current_user.id, "bill_number.set_start", details={"from": old, "to": int(raw)})
+            db.session.commit()
+        except ServiceError as exc:
+            db.session.rollback()
+            error = str(exc)
+        else:
+            flash(f"The next bill will be number {int(raw)}.", "success")
+            return redirect(url_for("settings.bill_number"))
+    return render_template("settings/bill_number.html", seq=seq, error=error), (400 if error else 200)
+
+
+@bp.route("/lists/<list_key>", methods=["GET", "POST"])
+@owner_required
+def list_page(list_key):
+    if list_key not in lists.LIST_MODELS:
+        abort(404)
+    model, title, help_text = lists.LIST_MODELS[list_key]
+    error = None
+    if request.method == "POST":
+        form = request.form.to_dict()
+        form["slip_sections"] = request.form.getlist("slip_sections")
+        try:
+            if form.get("item_id"):
+                lists.update_item(model, int(form["item_id"]), form, current_user.id)
+            else:
+                lists.add_item(model, form, current_user.id)
+            db.session.commit()
+        except (ServiceError, ValueError) as exc:
+            db.session.rollback()
+            error = str(exc)
+        else:
+            flash("Saved.", "success")
+            return redirect(url_for("settings.list_page", list_key=list_key))
+    return render_template("settings/list.html", list_key=list_key, title=title, help_text=help_text,
+                           items=lists.all_items(model), is_garment=(list_key == "garments"),
+                           paise_to_input=paise_to_input, error=error), (400 if error else 200)
+
+
+@bp.route("/users", methods=["GET", "POST"], endpoint="users")
+@owner_required
+def users_page():
+    error = None
+    if request.method == "POST":
+        f = request.form
+        try:
+            action = f.get("action")
+            if action == "create":
+                users.create_user(f.get("username"), f.get("display_name"), f.get("password"),
+                                  f.get("role"), confirm=f.get("confirm"), actor_id=current_user.id)
+                msg = "Login created."
+            else:
+                target = db.session.get(User, int(f.get("user_id", 0)))
+                if target is None:
+                    raise ServiceError("That login no longer exists.")
+                if action == "toggle":
+                    users.set_active(target, not target.is_active_user, current_user)
+                    msg = "Login switched on." if target.is_active_user else "Login switched off."
+                elif action == "reset":
+                    users.reset_password(target, f.get("password", ""), f.get("confirm", ""), current_user.id)
+                    msg = f"Password reset for {target.username}."
+                else:
+                    abort(400)
+            db.session.commit()
+        except ServiceError as exc:
+            db.session.rollback()
+            error = str(exc)
+        else:
+            flash(msg, "success")
+            return redirect(url_for("settings.users"))
+    all_users = db.session.execute(db.select(User).order_by(User.role, User.username)).scalars().all()
+    return render_template("settings/users.html", users=all_users, roles=ROLES, error=error), \
+        (400 if error else 200)
+

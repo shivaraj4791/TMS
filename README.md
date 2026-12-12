@@ -4,7 +4,34 @@ Local-first shop management app for MARKANDEYA TAILORS (Slimfit): customers,
 measurements with immutable per-bill snapshots, billing, orders, payments,
 camera/OCR assisted entry, WhatsApp click-to-chat notifications, backup and restore.
 
-**Status: Phase 0 (design) — awaiting architecture review. No application code yet.**
+**Status: Phase 1 (foundation) complete** — setup wizard, login, 14-section navigation,
+dashboard and Settings. Customers, measurements and billing follow in Phases 2–3.
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate      Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python run.py                 # open http://127.0.0.1:5000
+```
+
+The first visit opens a one-time setup: owner login, shop details and the **first
+digital bill number** (the number after the last red number in the paper bill book).
+Data lives in `instance/` (database, secret key) and is never committed.
+
+- Phones on the shop Wi-Fi: `python run.py --lan` (asks for confirmation; off by default).
+- Forgotten owner password: `flask --app tms tms reset-password <username>`.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q tests/unit tests/integration
+pytest -q tests/e2e --browser chromium     # needs a Playwright Chromium
+```
 
 | Document | Contents |
 |---|---|

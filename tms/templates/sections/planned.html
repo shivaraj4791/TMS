@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ title }}</h1>
+<p class="page-lead">{{ text }}</p>
+<section class="panel"><div class="panel-body">
+  <p class="mb-0"><i class="bi bi-hammer" aria-hidden="true"></i> {{ _('This section is being built in Phase %(n)s. It is not available yet.', n=phase) }}</p>
+</div></section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ _(title) }}{% endblock %}
+{% macro sections_input(prefix, selected) %}
+  {% for s, label in (('shirt', _('Shirt slip')), ('pant', _('Pant slip'))) %}
+  <div class="form-check form-check-inline">
+    <input class="form-check-input" type="checkbox" name="slip_sections" value="{{ s }}" id="{{ prefix }}-{{ s }}" {% if s in selected %}checked{% endif %}>
+    <label class="form-check-label" for="{{ prefix }}-{{ s }}">{{ label }}</label>
+  </div>
+  {% endfor %}
+{% endmacro %}
+{% block content %}
+<a href="{{ url_for('settings.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ _('Settings') }}</a>
+<h1 class="page-title mt-2">{{ _(title) }}</h1>
+<p class="page-lead">{{ _(help_text) }}{% if is_garment %} {{ _('Rates are empty until you enter them; bills use them as the starting rate, which can be changed on each bill.') }}{% endif %}</p>
+
+<section class="panel">
+  <div class="panel-head"><h2>{{ _('Current list') }}</h2><span class="text-body-secondary">{{ _('Switched-off items stay on old records but are hidden from new bills.') }}</span></div>
+  <div class="panel-body ruled">
+    {% for item in items %}
+    <form method="post" class="row g-2 align-items-end py-2" novalidate data-testid="item-{{ item.id }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="item_id" value="{{ item.id }}">
+      <div class="col-md-3"><label class="form-label small" for="n{{ item.id }}">{{ _('Name') }}</label>
+        <input class="form-control" id="n{{ item.id }}" name="name" value="{{ item.name }}"></div>
+      <div class="col-md-2"><label class="form-label small" for="t{{ item.id }}">{{ _('Telugu name') }}</label>
+        <input class="form-control te" id="t{{ item.id }}" name="name_te" value="{{ item.name_te or '' }}"></div>
+      {% if is_garment %}
+      <div class="col-md-2"><label class="form-label small" for="r{{ item.id }}">{{ _('Rate (₹)') }}</label>
+        <input class="form-control" id="r{{ item.id }}" name="rate" inputmode="decimal" value="{{ paise_to_input(item.default_rate_paise) }}" placeholder="{{ _('Not set') }}"></div>
+      <div class="col-md-3">{{ sections_input('s' ~ item.id, item.slip_section_list) }}</div>
+      {% endif %}
+      <div class="col-md-1"><div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" id="a{{ item.id }}" {% if item.is_active %}checked{% endif %}>
+        <label class="form-check-label small" for="a{{ item.id }}">{{ _('On') }}</label></div></div>
+      <div class="col-md-1"><button class="btn btn-outline-primary btn-sm" type="submit">{{ _('Save') }}</button></div>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>{{ _('Add new') }}</h2></div>
+  <div class="panel-body">
+    <form method="post" class="row g-2 align-items-end" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-3"><label class="form-label small" for="new-name">{{ _('Name') }}</label>
+        <input class="form-control" id="new-name" name="name" required></div>
+      <div class="col-md-2"><label class="form-label small" for="new-te">{{ _('Telugu name') }}</label>
+        <input class="form-control te" id="new-te" name="name_te"></div>
+      {% if is_garment %}
+      <div class="col-md-2"><label class="form-label small" for="new-rate">{{ _('Rate (₹)') }}</label>
+        <input class="form-control" id="new-rate" name="rate" inputmode="decimal"></div>
+      <div class="col-md-3">{{ sections_input('new', ['shirt', 'pant']) }}</div>
+      {% endif %}
+      <div class="col-md-2"><button class="btn btn-primary" type="submit">{{ _('Add') }}</button></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

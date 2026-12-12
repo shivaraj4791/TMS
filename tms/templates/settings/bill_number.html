@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Bill number') }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('settings.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ _('Settings') }}</a>
+<h1 class="page-title mt-2">{{ _('Bill number') }}</h1>
+<p class="page-lead">{{ _('The next digital bill gets this number, and its Shirt and Pant slips share it. A number is never used twice, even for a cancelled bill.') }}</p>
+<section class="panel col-lg-7"><div class="panel-body">
+  <p><span class="serial-label">{{ _('Next bill') }}:</span> <span class="serial serial-big">{{ seq.next_value if seq else '—' }}</span></p>
+  <p class="text-body-secondary">{% if seq and seq.last_issued %}{{ _('Last bill number used in the app: %(n)s', n=seq.last_issued) }}{% else %}{{ _('No bill has been made in the app yet.') }}{% endif %}</p>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label" for="next_value">{{ _('Change the next bill number') }}</label>
+    <input class="form-control serial w-auto" id="next_value" name="next_value" inputmode="numeric" value="{{ seq.next_value if seq else '' }}">
+    <div class="form-text mb-3">{{ _('If the last paper bill is 47327, the next bill is 47328. It can only be set above numbers already used.') }}</div>
+    <button class="btn btn-primary" type="submit">{{ _('Save bill number') }}</button>
+  </form>
+</div></section>
+{% endblock %}

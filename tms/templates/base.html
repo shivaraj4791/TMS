@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="{{ get_locale() if get_locale is defined else 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · {{ shop['shop.name'] }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/badge.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+{% block body %}
+<div class="app">
+  <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="{{ _('Main menu') }}">
+    <a class="brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/badge.svg') }}" alt="{{ shop['shop.brand'] }}">
+      <span class="brand-name">{{ shop['shop.name'].replace(' TAILORS', '') }}<br><span class="tailors">TAILORS</span></span>
+    </a>
+    <nav>
+      <ul class="nav-main">
+        {% for endpoint, label, icon, phase in NAV %}
+        <li><a href="{{ url_for(endpoint) }}"
+               class="{% if request.endpoint == endpoint or (endpoint == 'settings.index' and request.blueprint == 'settings') %}active{% endif %}{% if endpoint == 'sections.new_bill' %} nav-new-bill{% endif %}"
+               {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>
+          <i class="bi bi-{{ icon }}" aria-hidden="true"></i><span>{{ label }}</span>
+          {% if phase %}<span class="soon">{{ _('Phase %(n)s', n=phase) }}</span>{% endif %}
+        </a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="sidebar-foot">
+      {{ current_user.display_name }} · {{ _('Owner') if current_user.is_owner else _('Staff') }}<br>
+      <a href="{{ url_for('account.password') }}">{{ _('Change password') }}</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="mobile-top">
+      <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar">
+        <i class="bi bi-list" aria-hidden="true"></i> {{ _('Menu') }}
+      </button>
+      <span class="brand-name">{{ shop['shop.name'] }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-link btn-sm" type="submit" aria-label="{{ _('Log out') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
+      </form>
+    </header>
+    <header class="topbar">
+      <div class="who">{{ shop['shop.proprietor'] and _('Prop: %(name)s', name=shop['shop.proprietor']) }}</div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-outline-primary btn-sm" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> {{ _('Log out') }}</button>
+      </form>
+    </header>
+    <main class="content" id="content">
+      {% include "_macros/flashes.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <nav class="mobile-bar" aria-label="{{ _('Quick menu') }}">
+    {% for endpoint, label, icon, phase in NAV if endpoint in MOBILE_BAR %}
+    <a href="{{ url_for(endpoint) }}" class="{% if request.endpoint == endpoint %}active{% endif %}{% if endpoint == 'sections.new_bill' %} new-bill{% endif %}">
+      <i class="bi bi-{{ icon }}" aria-hidden="true"></i>{{ label }}</a>
+    {% endfor %}
+  </nav>
+</div>
+{% endblock %}
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>
