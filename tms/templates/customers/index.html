@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Customers') }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  <div><h1 class="page-title">{{ _('Customers') }}</h1>
+  <p class="page-lead">{{ _('Search by name, mobile number or customer ID.') }}</p></div>
+  <a class="btn btn-primary" href="{{ url_for('customers.new') }}"><i class="bi bi-person-plus" aria-hidden="true"></i> {{ _('Register customer') }}</a>
+</div>
+<form method="get" class="search-bar mb-3" role="search">
+  <label class="visually-hidden" for="q">{{ _('Search customers') }}</label>
+  <input class="form-control form-control-lg" id="q" name="q" value="{{ q }}" placeholder="{{ _('Name, mobile or ID (e.g. C00012)') }}" autofocus>
+  <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-search" aria-hidden="true"></i> {{ _('Search') }}</button>
+</form>
+{% include "customers/_list.html" %}
+{% endblock %}

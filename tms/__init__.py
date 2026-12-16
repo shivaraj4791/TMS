@@ -45,8 +45,9 @@ def create_app(config: type[Config] = Config, overrides: dict | None = None) -> 
     def load_user(user_id: str):
         return db.session.get(models.User, int(user_id))
 
-    from .blueprints import account, auth, dashboard, sections, settings_bp, setup
-    for bp in (auth.bp, setup.bp, dashboard.bp, sections.bp, settings_bp.bp, account.bp):
+    from .blueprints import account, auth, customers, dashboard, measurements, sections, settings_bp, setup
+    for bp in (auth.bp, setup.bp, dashboard.bp, sections.bp, settings_bp.bp, account.bp, customers.bp,
+               measurements.bp):
         app.register_blueprint(bp)
 
     _register_hooks(app)

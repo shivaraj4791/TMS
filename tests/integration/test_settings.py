@@ -152,4 +152,15 @@ def test_change_own_password(staff_client):
 def test_dashboard_shows_real_next_bill_and_no_fake_figures(owner_client):
     page = owner_client.get("/").get_data(as_text=True)
     assert "47328" in page
-    assert "Business figures" in page and "once customers and bills are recorded" in page
+    assert "Total customers" in page and "once bills are recorded" in page
+
+
+def test_dashboard_customer_counts_are_real(owner_client, setup_done):
+    from ..factories import make_customer
+    with setup_done.app_context():
+        make_customer("Test One", "9000000081")
+        make_customer("Test Two", "9000000082")
+    page = owner_client.get("/").get_data(as_text=True)
+    import re
+    figures = re.search(r'data-testid="customer-figures">(.*?)</dl>', page, re.S).group(1)
+    assert re.search(r"Total customers</dt><dd>2<", figures) and re.search(r"New</dt><dd>2<", figures)

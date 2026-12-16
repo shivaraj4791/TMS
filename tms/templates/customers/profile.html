@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros/measure.html" import slips %}
+{% block title %}{{ customer.full_name }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('customers.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ _('Customers') }}</a>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2">
+  <div>
+    <h1 class="page-title">{{ customer.full_name }}{% if not customer.is_active %} <span class="badge badge-off fs-6 align-middle">{{ _('Switched off') }}</span>{% endif %}</h1>
+    <p class="page-lead mb-2"><span class="fw-semibold">{{ customer.customer_code }}</span> · {{ customer.phone_e164|phone }} · {{ customer.category.name }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{{ url_for('customers.edit', customer_id=customer.id) }}"><i class="bi bi-pencil" aria-hidden="true"></i> {{ _('Edit') }}</a>
+    {% if current_user.is_owner %}
+    <form method="post" action="{{ url_for('customers.toggle_active', customer_id=customer.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-primary" type="submit">{{ _('Switch on') if not customer.is_active else _('Switch off') }}</button>
+    </form>{% endif %}
+  </div>
+</div>
+{% if duplicates %}<div class="alert alert-warning">{{ _('Same mobile number as:') }} {% for d in duplicates %}<a href="{{ url_for('customers.profile', customer_id=d.id) }}">{{ d.full_name }} ({{ d.customer_code }})</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <section class="panel h-100"><div class="panel-head"><h2>{{ _('Details') }}</h2></div>
+      <div class="panel-body"><dl class="details mb-0">
+        <dt>{{ _('Registered') }}</dt><dd>{{ customer.registered_on.strftime('%d %b %Y') }}</dd>
+        {% if customer.alt_phone_raw %}<dt>{{ _('Other number') }}</dt><dd>{{ customer.alt_phone_raw }}</dd>{% endif %}
+        <dt>{{ _('Address') }}</dt><dd>{{ customer.address or '—' }}</dd>
+        {% if customer.birthday %}<dt>{{ _('Birthday') }}</dt><dd>{{ customer.birthday.strftime('%d %b') }}</dd>{% endif %}
+        <dt>{{ _('Notes') }}</dt><dd>{{ customer.notes or '—' }}</dd>
+      </dl></div>
+    </section>
+  </div>
+  <div class="col-lg-8">
+    <section class="panel h-100">
+      <div class="panel-head"><h2>{{ _('Measurements') }}</h2>
+      </div>
+      <div class="panel-body">
+        {% if customer.is_active %}
+        <div class="garment-links mb-3">
+          {% for g in garments %}
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('measurements.new', customer_id=customer.id, garment_id=g.id) }}"><i class="bi bi-plus" aria-hidden="true"></i> {{ g.name }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% for p in latest %}
+        <div class="measure-block" data-testid="latest-{{ p.garment_type.name }}">
+          <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+            <h3 class="h6 mb-0 fw-bold">{{ p.garment_type.name }} <span class="text-body-secondary fw-normal">· {{ p.measured_on.strftime('%d %b %Y') }} · {{ _('version %(v)s', v=p.version) }}</span></h3>
+            <span class="d-flex gap-3">
+              <a href="{{ url_for('measurements.history', customer_id=customer.id, garment_id=p.garment_type_id) }}">{{ _('History (%(n)s)', n=history_counts[p.garment_type_id]) }}</a>
+              <a href="{{ url_for('measurements.print_slip', profile_id=p.id) }}">{{ _('Print slip') }}</a>
+              {% if customer.is_active %}<a href="{{ url_for('measurements.new', customer_id=customer.id, garment_id=p.garment_type_id, **{'from': 'previous'}) }}">{{ _('Update') }}</a>{% endif %}
+            </span>
+          </div>
+          {{ slips(p, by_section) }}
+        </div>
+        {% else %}
+        <p class="mb-0">{{ _('No measurements saved yet. Choose a garment above to add them.') }}</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="panel mt-3">
+  <div class="panel-head"><h2>{{ _('Bills, orders and payments') }}</h2></div>
+  <div class="panel-body"><p class="mb-0 text-body-secondary">{{ _('No bills yet. Bills, orders, payments, occasions and scanned documents will be listed here once billing is added (Phase 3).') }}</p></div>
+</section>
+{% endblock %}

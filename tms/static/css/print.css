@@ -1,0 +1,14 @@
+/* Printable measurement slips, laid out like the paper book's PANT / SHIRT slips. */
+.print-page { padding: 1.5rem; max-width: 900px; margin: 0 auto; }
+.print-slips { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0; border-top: 2px dashed var(--ink); }
+.paper-slip { border: 2px solid var(--ink); border-radius: 10px; margin: .6rem; padding: .6rem .9rem; color: var(--ink-deep); }
+.paper-slip-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem; }
+.paper-slip-garment { color: var(--text); margin-bottom: .3rem; }
+.paper-lines { list-style: none; padding: 0; margin: 0; }
+.paper-lines li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--ink); padding: .3rem .1rem; }
+.pl-label { color: var(--muted); }
+.pl-value { color: var(--text); font-weight: 700; font-size: 1.1rem; }
+.paper-note { border-bottom: 1px solid var(--ink); padding: .3rem .1rem; color: var(--text); }
+.paper-date { margin-top: .5rem; font-weight: 600; }
+.print-foot { color: var(--muted); font-size: .85rem; margin-top: 1rem; }
+@media print { .no-print { display: none; } .print-page { padding: 0; } }

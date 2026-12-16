@@ -15,7 +15,7 @@
   <a href="{{ url_for('settings.users') }}"><strong>{{ _('Logins') }}</strong><span>{{ _('Owner and staff accounts.') }}</span></a>
   <a href="#" aria-disabled="true" class="opacity-75"><strong>{{ _('Backup and restore') }}</strong>
     <span>{{ _('Database and photo backups arrive with billing (Phase 3) and are tested in Phase 8.') }}</span></a>
-  <a href="#" aria-disabled="true" class="opacity-75"><strong>{{ _('Measurement slip names') }}</strong>
-    <span>{{ _('Rename Pant 1, Shirt 1 … arrives with measurements (Phase 2).') }}</span></a>
+  <a href="{{ url_for('settings.measurement_slips') }}"><strong>{{ _('Measurement slip names') }}</strong>
+    <span>{{ _('Name the positions Pant 1, Shirt 1 … and add more.') }}</span></a>
 </div>
 {% endblock %}

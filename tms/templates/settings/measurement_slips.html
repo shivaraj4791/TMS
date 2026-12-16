@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Measurement slip names') }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('settings.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ _('Settings') }}</a>
+<h1 class="page-title mt-2">{{ _('Measurement slip names') }}</h1>
+<p class="page-lead">{{ _('Name each position in the order you write it on the slip. Until you name one it shows as Pant 1, Shirt 1 and so on. Renaming does not change measurements already saved.') }}</p>
+<div class="row g-3">
+{% for section, fields in sections.items() %}
+<div class="col-xl-6">
+<section class="panel">
+  <div class="panel-head"><h2>{{ section|upper }}:</h2></div>
+  <div class="panel-body ruled">
+    {% for f in fields %}
+    <form method="post" class="row g-2 align-items-end py-2" novalidate data-testid="field-{{ f.field_key }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="field_id" value="{{ f.id }}">
+      <div class="col-2 fw-semibold pb-2">{{ section.capitalize() }} {{ f.position }}</div>
+      <div class="col-4"><label class="form-label small" for="l{{ f.id }}">{{ _('Name') }}</label>
+        <input class="form-control form-control-sm" id="l{{ f.id }}" name="label" value="{{ f.label or '' }}" placeholder="{{ section.capitalize() }} {{ f.position }}"></div>
+      <div class="col-3"><label class="form-label small" for="t{{ f.id }}">{{ _('Telugu') }}</label>
+        <input class="form-control form-control-sm te" id="t{{ f.id }}" name="label_te" value="{{ f.label_te or '' }}"></div>
+      <div class="col-1"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" id="a{{ f.id }}" {% if f.is_active %}checked{% endif %} aria-label="{{ _('In use') }}"></div></div>
+      <div class="col-2"><button class="btn btn-outline-primary btn-sm" type="submit">{{ _('Save') }}</button></div>
+    </form>
+    {% endfor %}
+    <form method="post" class="row g-2 align-items-end pt-3" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="add"><input type="hidden" name="section" value="{{ section }}">
+      <div class="col-6"><label class="form-label small" for="new-{{ section }}">{{ _('New position name (optional)') }}</label>
+        <input class="form-control form-control-sm" id="new-{{ section }}" name="label"></div>
+      <div class="col-6"><button class="btn btn-primary btn-sm" type="submit">{{ _('Add %(s)s position', s=section.capitalize()) }}</button></div>
+    </form>
+  </div>
+</section>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

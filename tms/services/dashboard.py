@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 
 from ..extensions import db
-from ..models import GarmentType, User
+from ..models import Customer, CustomerCategory, GarmentType, User
 from . import numbering, settings
 
 
@@ -48,3 +48,14 @@ def setup_checklist() -> list[dict]:
         {"done": staff_accounts > 0, "label": "Add staff logins (optional)",
          "detail": f"{staff_accounts} staff login(s).", "endpoint": "settings.users", "args": {}},
     ]
+
+
+def customer_counts() -> dict:
+    """Counted from saved customers (active only). Categories come from Settings."""
+    total = db.session.execute(select(func.count(Customer.id)).filter_by(is_active=True)).scalar_one()
+    rows = db.session.execute(
+        select(CustomerCategory.name, func.count(Customer.id))
+        .join(Customer, Customer.category_id == CustomerCategory.id)
+        .where(Customer.is_active.is_(True)).group_by(CustomerCategory.id)
+        .order_by(CustomerCategory.sort_order)).all()
+    return {"total": total, "by_category": [(name, n) for name, n in rows]}

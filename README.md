@@ -4,8 +4,8 @@ Local-first shop management app for MARKANDEYA TAILORS (Slimfit): customers,
 measurements with immutable per-bill snapshots, billing, orders, payments,
 camera/OCR assisted entry, WhatsApp click-to-chat notifications, backup and restore.
 
-**Status: Phase 1 (foundation) complete** — setup wizard, login, 14-section navigation,
-dashboard and Settings. Customers, measurements and billing follow in Phases 2–3.
+**Status: Phase 2 complete** — setup, login, navigation, dashboard, Settings, customers and
+measurements (versioned history, printable slips, locked copies for bills). Billing follows in Phase 3.
 
 ## Run it
 

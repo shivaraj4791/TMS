@@ -21,7 +21,10 @@ Planned scope:
 - Settings: shop identity, timings, holiday, bill number start/format, units, upload limit.
 - Tests: app factory, login/CSRF, settings round-trip, sequence concurrency, pragmas on.
 
-## Phase 2 — Customers and measurements
+## Phase 2 — Customers and measurements  ✅ done 2026-12-16
+Delivered: customer register/edit/switch-off, customer IDs (C00001, prefix in Settings), mobile normalization with duplicate warning and explicit confirmation, search by name/mobile/ID (bill number joins in Phase 3), customer profile page; slip positions Pant 1…8 and Shirt 1…16 renamable/extendable in Settings; per-garment measurement versions with quick sequence entry (`38 - 36¼ - (27)`), conflict detection between box and quick line, circled values kept as circled, history page, printable slips; immutable snapshots with SQLite triggers; dashboard customer counts. 153 tests (144 pytest + 9 Playwright).
+
+Planned scope:
 - Customer register/edit/deactivate, customer code, duplicate mobile warning, search (name, phone, ID, bill no).
 - Measurement templates (seeded from the reference sheet after review), profiles with versions, history view, previous retrieval, printable sheet.
 - Snapshot service + immutability triggers.

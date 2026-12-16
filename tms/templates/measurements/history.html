@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros/measure.html" import slips %}
+{% block title %}{{ garment.name }} history · {{ customer.full_name }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('customers.profile', customer_id=customer.id) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ customer.full_name }}</a>
+<h1 class="page-title mt-2">{{ _('%(g)s measurement history', g=garment.name) }}</h1>
+<p class="page-lead">{{ _('Every saved version, newest first. Versions are never changed or deleted.') }}</p>
+{% for p in versions %}
+<section class="panel" data-testid="version-{{ p.version }}">
+  <div class="panel-head"><h2>{{ _('Version %(v)s', v=p.version) }}{% if p.is_latest %} <span class="badge badge-soft">{{ _('latest') }}</span>{% endif %}</h2>
+    <span class="text-body-secondary">{{ p.measured_on.strftime('%d %b %Y') }} · <a href="{{ url_for('measurements.print_slip', profile_id=p.id) }}">{{ _('Print slip') }}</a></span></div>
+  <div class="panel-body">{{ slips(p, by_section) }}</div>
+</section>
+{% else %}<p>{{ _('No measurements for this garment yet.') }}</p>{% endfor %}
+{% endblock %}

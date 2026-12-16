@@ -40,9 +40,13 @@
 </div>
 
 <section class="panel mt-3">
-  <div class="panel-head"><h2>{{ _('Business figures') }}</h2></div>
+  <div class="panel-head"><h2>{{ _('Customers') }}</h2><a href="{{ url_for('customers.index') }}">{{ _('Open customers') }}</a></div>
   <div class="panel-body">
-    <p class="mb-0 text-body-secondary">{{ _('Customer, order, collection and festival figures appear here once customers and bills are recorded. They are always counted from your saved records.') }}</p>
+    <dl class="figures mb-2" data-testid="customer-figures">
+      <div><dt>{{ _('Total customers') }}</dt><dd>{{ customers.total }}</dd></div>
+      {% for name, n in customers.by_category %}<div><dt>{{ name }}</dt><dd>{{ n }}</dd></div>{% endfor %}
+    </dl>
+    <p class="mb-0 text-body-secondary small">{{ _('Order, collection, festival and marriage figures appear once bills are recorded (Phase 3 onwards). All figures are counted from your saved records.') }}</p>
   </div>
 </section>
 {% endblock %}

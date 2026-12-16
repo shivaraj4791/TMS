@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ profile.garment_type.name }} slip · {{ customer.full_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body class="print-page">
+  <p class="no-print"><a href="{{ url_for('customers.profile', customer_id=customer.id) }}">← {{ customer.full_name }}</a> · {{ _('Use the browser’s Print command (Ctrl+P).') }}</p>
+  <div class="print-slips">
+    {% for section in profile.garment_type.slip_section_list|sort %}
+    <div class="paper-slip">
+      <div class="paper-slip-head"><span>{{ section|upper }} :</span>
+        <span class="serial">{{ customer.customer_code }}</span></div>
+      <div class="paper-slip-garment">{{ profile.garment_type.name }} · {{ customer.full_name }}</div>
+      <ol class="paper-lines">
+        {% for v in by_section[section] %}
+        <li><span class="pl-label">{{ v.label }}</span><span title="{{ _('Circled on the slip') if v.marker and 'circled' in v.marker }}" class="pl-value{% if v.marker and 'circled' in v.marker %} circled{% endif %}">{{ v.value_text|replace('(', '')|replace(')', '')|trim if v.marker and 'circled' in v.marker else v.value_text }}</span></li>
+        {% endfor %}
+      </ol>
+      {% if loop.last %}
+      {% if profile.design_notes %}<div class="paper-note">{{ profile.design_notes }}</div>{% endif %}
+      {% if profile.notes %}<div class="paper-note">{{ profile.notes }}</div>{% endif %}
+      {% endif %}
+      <div class="paper-date">Date: {{ profile.measured_on.strftime('%d-%m-%Y') }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="print-foot">{{ shop['shop.name'] }} · {{ _('Measurements version %(v)s, unit %(u)s', v=profile.version, u=profile.unit) }}</p>
+</body>
+</html>

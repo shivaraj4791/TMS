@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ garment.name }} · {{ customer.full_name }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('customers.profile', customer_id=customer.id) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ customer.full_name }}</a>
+<h1 class="page-title mt-2">{{ _('%(g)s measurements', g=garment.name) }}</h1>
+<p class="page-lead">{{ customer.customer_code }} · {{ _('Unit: %(u)s', u=unit) }} ·
+  {% if previous %}{{ _('Last measured %(d)s (version %(v)s). Saving adds a new version; the old one is kept.', d=previous.measured_on.strftime('%d %b %Y'), v=previous.version) }}
+  {% else %}{{ _('First time for this garment.') }}{% endif %}</p>
+{% if previous and not form %}
+<p><a class="btn btn-outline-primary btn-sm" href="{{ url_for('measurements.new', customer_id=customer.id, garment_id=garment.id, **{'from': 'previous'}) }}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {{ _('Start from previous measurements') }}</a></p>
+{% endif %}
+{% include "_macros/flashes.html" %}
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="slip-editors">
+  {% for section, fields in sections.items()|sort %}
+  <section class="panel slip-editor" data-section="{{ section }}">
+    <div class="panel-head"><h2>{{ section|upper }}:</h2><span class="text-body-secondary small">{{ _('%(n)s positions', n=fields|length) }}</span></div>
+    <div class="panel-body">
+      <label class="form-label" for="seq_{{ section }}">{{ _('Quick entry, as written on the slip') }}</label>
+      <input class="form-control mb-1" id="seq_{{ section }}" name="seq_{{ section }}" value="{{ form.get('seq_' ~ section, '') }}"
+             placeholder="{{ _('Example: %(e)s', e='38 - 36¼ - (27)' if section == 'pant' else '43, 18½, 15½c') }}" autocomplete="off">
+      <div class="form-text mb-3">{{ _('Values fill the positions in order. Or type each value in its box below. Circled numbers like (27) are kept as circled.') }}</div>
+      <div class="measure-grid">
+        {% for f in fields %}
+        <div>
+          <label class="form-label small mb-1" for="{{ f.field_key }}">{{ f.display_label }}</label>
+          <input class="form-control" id="{{ f.field_key }}" name="{{ f.field_key }}" value="{{ form.get(f.field_key, '') }}" autocomplete="off">
+          {% if previous_values.get(f.field_key) %}<div class="form-text">{{ _('Before: %(v)s', v=previous_values[f.field_key].value_text) }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+  </div>
+  <section class="panel"><div class="panel-body row g-3">
+    <div class="col-md-3"><label class="form-label" for="measured_on">{{ _('Measurement date') }}</label>
+      <input class="form-control" type="date" id="measured_on" name="measured_on" value="{{ form.get('measured_on', '') }}">
+      <div class="form-text">{{ _('Empty means today.') }}</div></div>
+    <div class="col-md-9"><label class="form-label" for="design_notes">{{ _('Design instructions') }}</label>
+      <textarea class="form-control" id="design_notes" name="design_notes" rows="2">{{ form.get('design_notes', '') }}</textarea></div>
+    <div class="col-12"><label class="form-label" for="notes">{{ _('Special notes') }}</label>
+      <textarea class="form-control" id="notes" name="notes" rows="2">{{ form.get('notes', '') }}</textarea></div>
+  </div></section>
+  <button class="btn btn-primary btn-lg" type="submit">{{ _('Save measurements') }}</button>
+</form>
+{% endblock %}

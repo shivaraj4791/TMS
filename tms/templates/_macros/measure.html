@@ -1,0 +1,22 @@
+{# Show a profile or snapshot as the paper slips: PANT box beside SHIRT box, values in written order. #}
+{% macro slips(record, by_section) %}
+{% set secs = by_section(record) %}
+<div class="slips">
+  {% for section in record.garment_type.slip_section_list|sort %}
+  <div class="slip">
+    <div class="slip-head">{{ section|upper }}:</div>
+    {% if secs[section] %}
+    <ol class="slip-values">
+      {% for v in secs[section] %}
+      <li><span class="slip-label">{{ v.label }}</span>
+        <span title="{{ _('Circled on the slip') if v.marker and 'circled' in v.marker }}" class="slip-value{% if v.marker and 'circled' in v.marker %} circled{% endif %}">{{ v.value_text|replace('(', '')|replace(')', '')|trim if v.marker and 'circled' in v.marker else v.value_text }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="text-body-secondary mb-0">{{ _('No values on this slip.') }}</p>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% if record.design_notes %}<p class="mt-2 mb-1"><strong>{{ _('Design') }}:</strong> {{ record.design_notes }}</p>{% endif %}
+{% if record.notes %}<p class="mb-0"><strong>{{ _('Notes') }}:</strong> {{ record.notes }}</p>{% endif %}
+{% endmacro %}

@@ -1,0 +1,26 @@
+{% set rows = results if results is not none else recent %}
+<section class="panel">
+  <div class="panel-head"><h2>{% if results is not none %}{{ _('%(n)s result(s) for “%(q)s”', n=results|length, q=q) }}{% else %}{{ _('Recently registered') }}{% endif %}</h2></div>
+  <div class="panel-body">
+    {% if rows %}
+    <div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th>{{ _('ID') }}</th><th>{{ _('Name') }}</th><th>{{ _('Mobile') }}</th><th>{{ _('Category') }}</th><th></th></tr></thead>
+      <tbody>
+      {% for c in rows %}
+      <tr{% if not c.is_active %} class="text-body-secondary"{% endif %}>
+        <td class="fw-semibold">{{ c.customer_code }}</td>
+        <td><a href="{{ url_for('customers.profile', customer_id=c.id) }}">{{ c.full_name }}</a>{% if not c.is_active %} <span class="badge badge-off">{{ _('Off') }}</span>{% endif %}</td>
+        <td>{{ c.phone_e164|phone }}</td><td>{{ c.category.name }}</td>
+        <td class="text-end"><a class="btn btn-outline-primary btn-sm" href="{{ url_for('customers.profile', customer_id=c.id) }}">{{ _('Open') }}</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% elif results is not none %}
+    <p class="mb-2">{{ _('No customer matches “%(q)s”.', q=q) }}</p>
+    <a class="btn btn-primary" href="{{ url_for('customers.new', phone=q if q[:1].isdigit() else '') }}">{{ _('Register a new customer') }}</a>
+    {% else %}
+    <p class="mb-0">{{ _('No customers yet. Register the first one to start.') }}</p>
+    {% endif %}
+  </div>
+</section>

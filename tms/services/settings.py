@@ -41,6 +41,7 @@ class SettingDef:
 GROUPS: list[tuple[str, str, str]] = [
     ("shop", "Shop details", "Name, phones, address and timings printed on bills."),
     ("bill", "Bill and numbering", "Bill numbers and the printed bill's wording."),
+    ("customers", "Customers", "Customer ID format."),
     ("measurements", "Measurements", "Units and how slip markings are handled."),
     ("security", "Login and security", "Session timeout and failed-login lockout."),
     ("system", "System", "Language, uploads and same-Wi-Fi access."),
@@ -74,6 +75,9 @@ DEFS: list[SettingDef] = [
                help="Optional. Leave empty to print only the Telugu note.", max_length=300),
     SettingDef("bill.uncollected_days", "int", 30, "bill", "Days before uncollected clothes are flagged",
                help="Used only to highlight orders; nothing happens automatically.", min_value=0, max_value=3650),
+    # Customers
+    SettingDef("customers.code_prefix", "str", "C", "customers", "Customer ID prefix",
+               help="Customer IDs look like C00001. Changing it affects new customers only.", max_length=5),
     # Measurements (labels for Pant 1 / Shirt 1 … are configured with the templates in Phase 2)
     SettingDef("measurements.unit", "choice", "inch", "measurements", "Measurement unit",
                choices=(("inch", "Inches"), ("cm", "Centimetres"))),

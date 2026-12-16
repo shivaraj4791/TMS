@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Measurements') }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _('Measurements') }}</h1>
+<p class="page-lead">{{ _('Find the customer, then add or update measurements for a garment. Every change is kept as history.') }}</p>
+<form method="get" class="search-bar mb-3" role="search">
+  <label class="visually-hidden" for="q">{{ _('Search customers') }}</label>
+  <input class="form-control form-control-lg" id="q" name="q" value="{{ q }}" placeholder="{{ _('Name, mobile or ID') }}" autofocus>
+  <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-search" aria-hidden="true"></i> {{ _('Search') }}</button>
+</form>
+{% if results is not none %}{% include "customers/_list.html" %}{% endif %}
+<section class="panel">
+  <div class="panel-head"><h2>{{ _('Recently measured') }}</h2></div>
+  <div class="panel-body">
+    {% if recent %}
+    <div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th>{{ _('Date') }}</th><th>{{ _('Customer') }}</th><th>{{ _('Garment') }}</th><th>{{ _('Version') }}</th><th></th></tr></thead>
+      <tbody>{% for p in recent %}
+      <tr><td>{{ p.measured_on.strftime('%d %b %Y') }}</td>
+        <td><a href="{{ url_for('customers.profile', customer_id=p.customer_id) }}">{{ p.customer.full_name }}</a></td>
+        <td>{{ p.garment_type.name }}</td><td>{{ p.version }}{% if p.is_latest %} <span class="badge badge-soft">{{ _('latest') }}</span>{% endif %}</td>
+        <td class="text-end"><a href="{{ url_for('measurements.print_slip', profile_id=p.id) }}">{{ _('Print slip') }}</a></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="mb-0">{{ _('No measurements saved yet.') }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

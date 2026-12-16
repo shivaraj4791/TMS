@@ -130,3 +130,30 @@ def users_page():
     return render_template("settings/users.html", users=all_users, roles=ROLES, error=error), \
         (400 if error else 200)
 
+
+
+@bp.route("/measurement-slips", methods=["GET", "POST"])
+@owner_required
+def measurement_slips():
+    from ..services import measurements
+
+    error = None
+    if request.method == "POST":
+        f = request.form
+        try:
+            if f.get("action") == "add":
+                measurements.add_template_field(f.get("section", ""), f.get("label", ""), current_user.id)
+                msg = "Position added."
+            else:
+                measurements.update_template_field(int(f.get("field_id", 0)), f.get("label", ""),
+                                                   f.get("label_te", ""), f.get("is_active") == "1", current_user.id)
+                msg = "Saved."
+            db.session.commit()
+        except (ServiceError, ValueError) as exc:
+            db.session.rollback()
+            error = str(exc)
+        else:
+            flash(msg, "success")
+            return redirect(url_for("settings.measurement_slips"))
+    sections = {s: measurements.template_fields(s, include_inactive=True) for s in ("pant", "shirt")}
+    return render_template("settings/measurement_slips.html", sections=sections, error=error), (400 if error else 200)

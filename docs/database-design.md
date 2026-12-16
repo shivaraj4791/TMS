@@ -61,6 +61,13 @@ expenses, shop_settings, audit_events
 
 ### Customers and measurements
 
+> **As built in Phase 2 (supersedes the template/profile notes below where they differ):**
+> - `measurement_template_fields` are per **slip section** (`pant`, `shirt`), not per garment: `section`, `position`, `field_key` (`pant_1`…), `label` (NULL → "Pant 1"), `label_te`, `is_active`. Garments choose which slip(s) they use (`garment_types.slip_sections`). No template versions are needed because every saved value copies its label.
+> - `customer_measurement_profiles` are per **customer + garment type**, versioned; values carry `section`, so Safari/Suit/Lalachi keep Shirt-slip and Pant-slip values apart.
+> - Triggers block UPDATE/DELETE on `profile_values`, `measurement_snapshots`, `snapshot_values`, and on every profile column except `is_latest`; profiles cannot be deleted.
+> - Customers: `phone_e164` is indexed, not unique (duplicates are warned and need confirmation).
+
+
 **customers** — `customer_code UNIQUE` (e.g. `C00001`, from sequence), `full_name`, `phone_raw`, `phone_e164` (indexed, **not** unique: families share numbers; duplicates are *detected and warned*, owner decides), `alt_phone`, `address`, `registered_on DATE`, `category_id`, `birthday DATE NULL`, `notes`, `is_active`.
 Indexes: `phone_e164`, `lower(full_name)`, `customer_code`.
 

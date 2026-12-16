@@ -5,8 +5,8 @@ from flask_babel import lazy_gettext as _l
 # (endpoint, label, Bootstrap icon, phase in which it is built; None = available now)
 NAV = [
     ("dashboard.index", _l("Dashboard"), "speedometer2", None),
-    ("sections.customers", _l("Customers"), "people", 2),
-    ("sections.measurements", _l("Measurements"), "rulers", 2),
+    ("customers.index", _l("Customers"), "people", None),
+    ("measurements.index", _l("Measurements"), "rulers", None),
     ("sections.new_bill", _l("New Bill"), "receipt", 3),
     ("sections.bills", _l("Search Bills"), "search", 3),
     ("sections.orders", _l("Orders"), "scissors", 4),
@@ -21,4 +21,4 @@ NAV = [
 ]
 
 # Phone bottom bar: the five most used places.
-MOBILE_BAR = ["dashboard.index", "sections.customers", "sections.new_bill", "sections.orders", "sections.bills"]
+MOBILE_BAR = ["dashboard.index", "customers.index", "sections.new_bill", "sections.orders", "sections.bills"]
