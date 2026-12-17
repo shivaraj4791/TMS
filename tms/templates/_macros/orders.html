@@ -36,17 +36,4 @@
   {% endif %}
   <span class="inform-status">{{ _(note_labels[note.status]) }}</span>
 </div>
-{% if sms_enabled %}
-<div class="sms-line mt-2" data-testid="sms-{{ note.id }}">
-  <i class="bi bi-chat-text" aria-hidden="true"></i>
-  {% if note.sms_status == 'sent_to_phone' %}<span>{{ _('SMS handed to the shop phone %(t)s', t=note.sms_sent_at|localtime) }}</span>
-  {% else %}
-    {% if note.sms_status == 'failed' %}<span class="text-danger">{{ _('SMS not sent: %(e)s', e=note.sms_error) }}</span>{% else %}<span>{{ _('No SMS sent yet.') }}</span>{% endif %}
-    <form method="post" action="{{ url_for('orders.send_sms', note_id=note.id) }}" class="d-inline">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ next_url }}">
-      <button class="btn btn-sm btn-outline-primary" type="submit">{{ _('Send SMS again') if note.sms_status == 'failed' else _('Send SMS') }}</button>
-    </form>
-  {% endif %}
-</div>
-{% endif %}
 {% endmacro %}

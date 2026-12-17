@@ -128,6 +128,8 @@ def _register_template_helpers(app: Flask) -> None:
         return value.replace(tzinfo=UTC).astimezone(ZoneInfo(app.config["SHOP_TIMEZONE"])).strftime(fmt)
 
     app.jinja_env.filters["localtime"] = localtime
+    from .services.notifications import sms_url
+    app.jinja_env.globals["sms_link"] = sms_url  # visible inside imported macros
 
     @app.context_processor
     def inject_globals():
@@ -135,13 +137,7 @@ def _register_template_helpers(app: Flask) -> None:
             shop = settings.get_many(["shop.name", "shop.brand", "shop.proprietor"])
         except Exception:
             shop = {"shop.name": "MARKANDEYA TAILORS", "shop.brand": "Slimfit", "shop.proprietor": ""}
-        try:
-            from .services import sms
-            sms_enabled = sms.is_enabled()
-        except Exception:
-            sms_enabled = False
-        from .services.notifications import sms_url
-        return {"NAV": NAV, "MOBILE_BAR": MOBILE_BAR, "shop": shop, "sms_enabled": sms_enabled, "sms_link": sms_url}
+        return {"NAV": NAV, "MOBILE_BAR": MOBILE_BAR, "shop": shop}
 
 
 def _register_errors(app: Flask) -> None:

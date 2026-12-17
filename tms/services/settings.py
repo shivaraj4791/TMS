@@ -44,7 +44,6 @@ GROUPS: list[tuple[str, str, str]] = [
     ("customers", "Customers", "Customer ID format."),
     ("measurements", "Measurements", "Units and how slip markings are handled."),
     ("messages", "Customer messages", "WhatsApp message sent when clothes are ready."),
-    ("sms", "Automatic SMS", "Send SMS from your own SIM through an Android phone in the shop."),
     ("security", "Login and security", "Session timeout and failed-login lockout."),
     ("system", "System", "Language, uploads and same-Wi-Fi access."),
 ]
@@ -52,7 +51,6 @@ GROUPS: list[tuple[str, str, str]] = [
 READY_MESSAGE = ("Namaste {name}, your clothes ({dresses}, bill no. {bill_no}) are ready at {shop}. "
                  "Please collect them. {balance_line}Timings {opens} to {closes}.\n"
                  "నమస్తే {name}, మీ బట్టలు (బిల్ నం. {bill_no}) సిద్ధంగా ఉన్నాయి. దయచేసి తీసుకెళ్ళండి.")
-READY_SMS = "{shop}: Namaste {name}, your clothes (bill {bill_no}) are ready. {balance_line}Please collect."
 TE_TERMS = "నోట్: 30 రోజుల లోపు డెలివరీ తీసుకోనిచో బట్టలకు మా బాధ్యత ఉండదు."
 
 DEFS: list[SettingDef] = [
@@ -103,18 +101,6 @@ DEFS: list[SettingDef] = [
     SettingDef("bill.default_delivery_days", "int", 7, "bill", "Default days until delivery",
                help="New Bill suggests a delivery date this many days ahead. 0 leaves it empty.",
                min_value=0, max_value=365),
-    SettingDef("messages.ready_sms", "text", READY_SMS, "messages", "Clothes ready SMS",
-               help="Sent automatically when SMS is switched on. Keep it short: Telugu letters make SMS longer.",
-               max_length=500),
-    # Automatic SMS through the free "SMS Gateway for Android" app (local server mode)
-    SettingDef("sms.enabled", "bool", False, "sms", "Send SMS automatically when clothes are ready",
-               help="Needs an Android phone with your SIM, on the shop Wi-Fi, running SMS Gateway for Android "
-                    "with Local Server switched on."),
-    SettingDef("sms.gateway_url", "str", "", "sms", "Phone address",
-               help="Shown in the phone app, e.g. http://192.168.1.20:8080", max_length=200),
-    SettingDef("sms.username", "str", "", "sms", "Phone app username", max_length=100),
-    SettingDef("sms.password", "secret", "", "sms", "Phone app password",
-               help="Leave empty to keep the saved password.", max_length=200),
     # Security
     SettingDef("security.session_minutes", "int", 480, "security", "Log out after inactivity (minutes)",
                min_value=5, max_value=1440),
@@ -156,7 +142,7 @@ def coerce(d: SettingDef, raw):
     if d.kind == "bool":
         return raw in (True, "1", "on", "true", "yes")
     text = "" if raw is None else str(raw).strip()
-    if d.kind in ("str", "text", "secret"):
+    if d.kind in ("str", "text"):
         if d.required and not text:
             raise ValidationError(f"{d.label} is required.")
         if len(text) > d.max_length:
@@ -185,7 +171,6 @@ def coerce(d: SettingDef, raw):
 def update_many(values: dict, user_id: int | None) -> list[str]:
     """Validate all values first, then save. Returns the keys that changed. Does not commit."""
     clean = {}
-    values = {k: v for k, v in values.items() if not (DEF_BY_KEY[k].kind == "secret" and not (v or "").strip())}
     for key, raw in values.items():
         clean[key] = coerce(DEF_BY_KEY[key], raw)
     if "shop.opens" in clean or "shop.closes" in clean:
@@ -193,9 +178,6 @@ def update_many(values: dict, user_id: int | None) -> list[str]:
         closes = clean.get("shop.closes", get("shop.closes"))
         if opens >= closes:
             raise ValidationError("Closing time must be after opening time.")
-    url = clean.get("sms.gateway_url")
-    if url and not re.fullmatch(r"https?://[\w.\-]+(:\d{1,5})?/?", url):
-        raise ValidationError("Phone address must look like http://192.168.1.20:8080")
     current = get_many(list(clean))
     changed = [k for k, v in clean.items() if current[k] != v]
     for key in changed:
@@ -206,6 +188,6 @@ def update_many(values: dict, user_id: int | None) -> list[str]:
         else:
             row.value_json = payload
             row.updated_by_user_id = user_id
-    if changed:  # never log secret values; keys only
+    if changed:
         audit.record(user_id, "settings.update", details={"keys": changed})
     return changed

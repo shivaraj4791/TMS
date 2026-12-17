@@ -54,15 +54,7 @@ def change_status(order_id):
     else:
         bill = order.bill
         if new_status == "ready":
-            note = notifications.prepare_ready(order, current_user.id)
-            sent = notifications.auto_sms(note, current_user.id)
-            db.session.commit()
-            if sent is True:
-                flash(f"Bill {bill.bill_no} is ready. SMS sent to the shop phone for sending.", "success")
-            elif sent is False:
-                flash(f"Bill {bill.bill_no} is ready, but the SMS was not sent: {note.sms_error}", "warning")
-            else:
-                flash(f"Bill {bill.bill_no} is ready. Call or WhatsApp the customer below.", "success")
+            flash(f"Bill {bill.bill_no} is ready. Call or WhatsApp the customer below.", "success")
             return redirect(url_for("bills.show", bill_id=bill.id) + "#inform")
         msg = f"Bill {bill.bill_no}: {svc.LABELS[new_status]}."
         if new_status == "delivered" and bill.balance_paise > 0:
@@ -88,14 +80,4 @@ def confirm(note_id):
     notifications.confirm_informed(note, current_user.id)
     db.session.commit()
     flash("Marked as informed.", "success")
-    return redirect(safe_next(request.form.get("next"), url_for("bills.show", bill_id=note.bill_id)))
-
-
-@bp.route("/notifications/<int:note_id>/sms", methods=["POST"])
-def send_sms(note_id):
-    note = _note_or_404(note_id)
-    ok = notifications.send_sms(note, current_user.id)
-    db.session.commit()
-    flash("SMS sent to the shop phone for sending." if ok else f"SMS not sent: {note.sms_error}",
-          "success" if ok else "warning")
     return redirect(safe_next(request.form.get("next"), url_for("bills.show", bill_id=note.bill_id)))
