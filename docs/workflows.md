@@ -100,3 +100,10 @@ When the clothes are finished, the owner taps **Ready**. The app then shows two 
 - **SMS** — opens the phone's own SMS app with the same message filled in, sent from the phone's SIM (free, `sms:` link).
 
 A fully automatic phone call (the app dialling and speaking by itself) needs a paid calling service, which the project rules exclude as mandatory. It can be added later behind the notification interface if the owner chooses a provider; until then, calling is one tap.
+
+## 12. Measurements for each dress on a bill (2026-12-17)
+- Bill page → Measurements → for each dress: **Add measurements** (type the quick line as written on the slip, or fill the boxes; the customer's saved measurements are filled in first) or **Use saved measurements**.
+- The bill stores its own locked copy (snapshot). It never changes when the customer's measurements change later.
+- "Also save these as the customer's latest measurements" (ticked by default) creates a new version of the customer's measurements; untick it for a one-off.
+- Measurements can be changed until the order is delivered. The earlier copy is kept and the change is in the audit log. Cancelled bills cannot be measured.
+- **Print Pant / Shirt slips** prints both slips with the bill number as the red serial, as on the paper slips.

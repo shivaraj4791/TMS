@@ -63,8 +63,17 @@ def index():
 
 @bp.route("/<int:bill_id>")
 def show(bill_id):
+    from ..models import MeasurementSnapshot
+    from ..services import measurements
+
     bill = bill_or_404(bill_id)
-    return render_template("bills/show.html", bill=bill, labels=orders.LABELS, allowed=orders.ALLOWED,
+    snapshot_ids = [i.snapshot_id for i in bill.items if i.snapshot_id]
+    snapshots = {s.id: s for s in db.session.execute(
+        db.select(MeasurementSnapshot).where(MeasurementSnapshot.id.in_(snapshot_ids))).scalars()}
+    saved_ids = {i.garment_type_id: bool(measurements.latest_profile(bill.customer_id, i.garment_type_id))
+                 for i in bill.items}
+    return render_template("bills/show.html", bill=bill, snapshots=snapshots, saved_ids=saved_ids,
+                           by_section=measurements.values_by_section, labels=orders.LABELS, allowed=orders.ALLOWED,
                            notes=notifications.for_bill(bill.id), note_labels=notifications.STATUS_LABELS,
                            whatsapp_url=notifications.whatsapp_url, tel_url=notifications.tel_url,
                            methods=svc.active_methods(), dresses=svc.dresses_text,
@@ -135,3 +144,75 @@ def print_bill(bill_id):
                            only_advance=all(p.kind == "advance" for p in bill.payments),
                            rupees=lambda p: ("-" if p < 0 else "") + _indian_group(abs(p) // 100),
                            paise=lambda p: f"{abs(p) % 100:02d}", t12=t12)
+
+
+def _item_or_404(bill, item_id):
+    from ..models import BillItem
+    item = db.session.get(BillItem, item_id)
+    if item is None or item.bill_id != bill.id:
+        abort(404)
+    return item
+
+
+@bp.route("/<int:bill_id>/dress/<int:item_id>/measurements", methods=["GET", "POST"])
+def measure(bill_id, item_id):
+    from ..services import measurements, settings
+
+    bill = bill_or_404(bill_id)
+    item = _item_or_404(bill, item_id)
+    saved = measurements.latest_profile(bill.customer_id, item.garment_type_id)
+    error = None
+    if request.method == "POST":
+        form = request.form.to_dict()
+        try:
+            svc.measure_item(bill, item, form, current_user.id, update_profile=form.get("update_profile") == "1")
+            db.session.commit()
+        except ServiceError as exc:
+            db.session.rollback()
+            error = str(exc)
+        else:
+            flash(f"{item.garment_type.name} measurements saved on bill {bill.bill_no}.", "success")
+            return redirect(url_for("bills.show", bill_id=bill.id) + "#measurements")
+    else:
+        if item.snapshot_id:
+            from ..models import MeasurementSnapshot
+            snap = db.session.get(MeasurementSnapshot, item.snapshot_id)
+            form = {v.field_key: v.value_text for v in snap.values}
+            form.update(design_notes=snap.design_notes or "", notes=snap.notes or "")
+        else:
+            form = measurements.form_prefill(saved)
+        form.setdefault("update_profile", "1")
+    return render_template("bills/measure.html", bill=bill, item=item, form=form, saved=saved, error=error,
+                           sections={s: measurements.template_fields(s) for s in item.garment_type.slip_section_list},
+                           unit=settings.get("measurements.unit")), (400 if error else 200)
+
+
+@bp.route("/<int:bill_id>/dress/<int:item_id>/use-saved", methods=["POST"])
+def use_saved(bill_id, item_id):
+    bill = bill_or_404(bill_id)
+    item = _item_or_404(bill, item_id)
+    try:
+        svc.use_saved_measurements(bill, item, current_user.id)
+        db.session.commit()
+    except ServiceError as exc:
+        db.session.rollback()
+        flash(str(exc), "danger")
+    else:
+        flash(f"Saved {item.garment_type.name} measurements copied onto bill {bill.bill_no}.", "success")
+    return redirect(url_for("bills.show", bill_id=bill.id) + "#measurements")
+
+
+@bp.route("/<int:bill_id>/slips")
+def print_slips(bill_id):
+    from ..models import MeasurementSnapshot
+    from ..services import measurements, settings
+
+    bill = bill_or_404(bill_id)
+    slips = {"pant": [], "shirt": []}
+    for item in bill.items:
+        if item.snapshot_id:
+            snap = db.session.get(MeasurementSnapshot, item.snapshot_id)
+            for section, values in measurements.values_by_section(snap).items():
+                if section in item.garment_type.slip_section_list:
+                    slips[section].append((item, snap, values))
+    return render_template("bills/slips.html", bill=bill, slips=slips, s=settings.get_many())

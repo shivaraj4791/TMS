@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros/orders.html" import status_badge, status_buttons, inform %}
+{% from "_macros/measure.html" import slips %}
 {% block title %}{{ _('Bill %(n)s', n=bill.bill_no) }}{% endblock %}
 {% block content %}
 {% set here = url_for('bills.show', bill_id=bill.id) %}
@@ -73,6 +74,30 @@
       </div></section>
   </div>
 </div>
+
+<section class="panel mt-3" id="measurements">
+  <div class="panel-head"><h2>{{ _('Measurements') }}</h2>
+    {% if bill.items|selectattr('snapshot_id')|list %}<a href="{{ url_for('bills.print_slips', bill_id=bill.id) }}"><i class="bi bi-printer" aria-hidden="true"></i> {{ _('Print Pant / Shirt slips') }}</a>{% endif %}</div>
+  <div class="panel-body">
+    {% set editable = bill.status == 'active' and bill.order.status != 'delivered' %}
+    {% for i in bill.items %}
+    <div class="measure-block" data-testid="dress-{{ i.garment_type.name }}">
+      <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+        <h3 class="h6 fw-bold mb-0">{{ i.quantity }} {{ i.garment_type.name }}</h3>
+        {% if editable %}<div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('bills.measure', bill_id=bill.id, item_id=i.id) }}"><i class="bi bi-rulers" aria-hidden="true"></i> {{ _('Change measurements') if i.snapshot_id else _('Add measurements') }}</a>
+          {% if not i.snapshot_id and saved_ids.get(i.garment_type_id) %}
+          <form method="post" action="{{ url_for('bills.use_saved', bill_id=bill.id, item_id=i.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-primary" type="submit">{{ _('Use saved measurements') }}</button></form>{% endif %}
+        </div>{% endif %}
+      </div>
+      {% if i.snapshot_id %}{{ slips(snapshots[i.snapshot_id], by_section) }}
+      {% else %}<p class="text-body-secondary mb-0">{{ _('No measurements on the bill. They may be on the paper slip.') }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
 
 <section class="panel mt-3"><div class="panel-head"><h2>{{ _('History') }}</h2></div>
   <div class="panel-body"><ol class="history">

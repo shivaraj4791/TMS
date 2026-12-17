@@ -314,3 +314,46 @@ def bills_for_customer(customer_id: int) -> list[Bill]:
 
 def dresses_text(bill: Bill) -> str:
     return ", ".join(f"{i.quantity} {i.garment_type.name}" for i in bill.items)
+
+
+# ---------- measurements for each dress on a bill ----------
+
+def _check_measurable(bill: Bill, item: BillItem) -> None:
+    if item.bill_id != bill.id:
+        raise ValidationError("That dress is not on this bill.")
+    if bill.status != BILL_ACTIVE:
+        raise ValidationError("This bill is cancelled.")
+    if bill.order.status == "delivered":
+        raise ValidationError("This order is delivered; its measurements can no longer be changed.")
+
+
+def _link_snapshot(bill: Bill, item: BillItem, snap, user_id: int, how: str) -> None:
+    previous = item.snapshot_id
+    item.snapshot_id = snap.id
+    audit.record(user_id, "bill.measurements", "bill_item", item.id,
+                 {"bill_no": bill.bill_no, "snapshot": snap.id, "replaced": previous, "how": how})
+
+
+def measure_item(bill: Bill, item: BillItem, form: dict, user_id: int, *, update_profile: bool) -> None:
+    """Typed measurements for one dress: a locked copy for this bill, and optionally a new
+    version of the customer's saved measurements."""
+    from . import measurements
+    _check_measurable(bill, item)
+    customer, garment = bill.customer, item.garment_type
+    if update_profile:
+        profile = measurements.save_profile(customer, garment, form, user_id, source="bill")
+        snap = measurements.snapshot_from_profile(profile, user_id)
+    else:
+        if not measurements.read_values(garment, form) and not (form.get("design_notes") or form.get("notes")):
+            raise ValidationError("Enter at least one measurement or note.")
+        snap = measurements.snapshot_from_form(customer, garment, form, user_id)
+    _link_snapshot(bill, item, snap, user_id, "typed")
+
+
+def use_saved_measurements(bill: Bill, item: BillItem, user_id: int) -> None:
+    from . import measurements
+    _check_measurable(bill, item)
+    profile = measurements.latest_profile(bill.customer_id, item.garment_type_id)
+    if profile is None:
+        raise ValidationError(f"No saved {item.garment_type.name} measurements for this customer yet.")
+    _link_snapshot(bill, item, measurements.snapshot_from_profile(profile, user_id), user_id, "saved")

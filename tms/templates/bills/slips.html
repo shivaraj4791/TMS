@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _('Slips for bill %(n)s', n=bill.bill_no) }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body class="print-page">
+  <p class="no-print"><a href="{{ url_for('bills.show', bill_id=bill.id) }}">← {{ _('Back to bill') }}</a> ·
+    <button type="button" class="btn btn-primary btn-sm" data-print>{{ _('Print') }}</button></p>
+  <div class="print-slips" data-testid="bill-slips">
+    {% for section in ('pant', 'shirt') %}
+    <div class="paper-slip">
+      <div class="paper-slip-head"><span>{{ section|upper }} :</span><span class="serial">{{ bill.bill_no }}</span></div>
+      {% for item, snap, values in slips[section] %}
+      <div class="paper-slip-garment">{{ item.garment_type.name }} ({{ item.quantity }})</div>
+      <ol class="paper-lines">
+        {% for v in values %}<li><span class="pl-label">{{ v.label }}</span><span class="pl-value{% if v.marker and 'circled' in v.marker %} circled{% endif %}">{{ v.value_text|replace('(', '')|replace(')', '')|trim if v.marker and 'circled' in v.marker else v.value_text }}</span></li>{% endfor %}
+      </ol>
+      {% if snap.design_notes %}<div class="paper-note">{{ snap.design_notes }}</div>{% endif %}
+      {% if snap.notes %}<div class="paper-note">{{ snap.notes }}</div>{% endif %}
+      {% else %}<p class="paper-note text-body-secondary">{{ _('No measurements on this slip.') }}</p>{% endfor %}
+      <div class="paper-date">Date: {{ bill.bill_date.strftime('%d-%m-%Y') }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="print-foot">{{ s['shop.name'] }} · {{ bill.customer_name_on_bill }}</p>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
