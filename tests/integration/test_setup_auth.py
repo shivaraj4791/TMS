@@ -122,7 +122,7 @@ def test_all_menu_sections_require_login_and_open_for_staff(setup_done, staff_cl
     assert len(urls) == 14
     for url in urls:
         assert anon.get(url).status_code == 302
-        expected = 403 if url.startswith("/settings") else 200
+        expected = 403 if url.startswith(("/settings", "/reports")) else 200  # owner-only money totals
         assert staff_client.get(url).status_code == expected, url
 
 

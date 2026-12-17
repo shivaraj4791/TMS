@@ -2,11 +2,14 @@
 
     python run.py            # this computer only (http://127.0.0.1:5000)
     python run.py --lan      # also phones on the shop Wi-Fi (asks for confirmation)
+    python run.py --no-browser   # do not open the browser automatically
 """
 
 import argparse
 import socket
 import sys
+import threading
+import webbrowser
 
 from waitress import serve
 
@@ -27,6 +30,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="MARKANDEYA TAILORS shop app")
     parser.add_argument("--port", type=int, default=5000)
     parser.add_argument("--lan", action="store_true", help="allow phones on the same Wi-Fi")
+    parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
     args = parser.parse_args()
 
     app = create_app()
@@ -46,7 +50,11 @@ def main() -> None:
             sys.exit("Stopped. Run without --lan to use this computer only.")
         host = "0.0.0.0"
         print(f"On a phone, open: http://{lan_address()}:{args.port}")
-    print(f"Open in the browser: http://127.0.0.1:{args.port}")
+    url = f"http://127.0.0.1:{args.port}"
+    print(f"Open in the browser: {url}")
+    print("Keep this window open while the shop is working. Close it to stop the app.")
+    if not args.no_browser:
+        threading.Timer(1.5, webbrowser.open, args=(url,)).start()
     serve(app, host=host, port=args.port, threads=8)
 
 

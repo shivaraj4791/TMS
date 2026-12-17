@@ -25,7 +25,7 @@
                class="{% if request.endpoint == endpoint or (endpoint == 'settings.index' and request.blueprint == 'settings') %}active{% endif %}{% if endpoint == 'bills.new' %} nav-new-bill{% endif %}"
                {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>
           <i class="bi bi-{{ icon }}" aria-hidden="true"></i><span>{{ label }}</span>
-          {% if phase %}<span class="soon">{{ _('Phase %(n)s', n=phase) }}</span>{% endif %}
+          {% if phase %}<span class="soon">{{ _('Later') }}</span>{% endif %}
         </a></li>
         {% endfor %}
       </ul>

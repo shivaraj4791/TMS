@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Reports') }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _('Reports') }}</h1>
+<p class="page-lead">{{ _('Counted from your saved bills and payments. Cancelled bills are left out of the totals.') }}</p>
+{% include "_macros/flashes.html" %}
+{% include "reports/_range.html" %}
+<div class="row g-3 mb-3" data-testid="report-figures">
+  {% for label, value in [(_('Bills'), s.bills), (_('Billed'), s.billed_paise|inr), (_('Collected'), s.collected_paise|inr), (_('Cancelled bills'), s.cancelled)] %}
+  <div class="col-6 col-lg-3"><section class="panel h-100"><div class="panel-body">
+    <div class="text-body-secondary small">{{ label }}</div><div class="fs-3 fw-bold">{{ value }}</div></div></section></div>
+  {% endfor %}
+</div>
+<section class="panel mb-3"><div class="panel-body">
+  <strong>{{ _('Balance still to collect, all bills:') }}</strong> <span data-testid="outstanding">{{ s.outstanding_paise|inr }}</span>
+  {{ _('on %(n)s bills.', n=s.outstanding_bills) }}
+  <a href="{{ url_for('orders.index', filter='active') }}">{{ _('See orders') }}</a>
+</div></section>
+<div class="row g-3">
+  <div class="col-lg-6"><section class="panel">
+    <div class="panel-head"><h2>{{ _('By occasion') }}</h2></div>
+    {% if s.by_occasion %}<table class="table mb-0"><thead><tr><th>{{ _('Occasion') }}</th><th class="text-end">{{ _('Bills') }}</th><th class="text-end">{{ _('Billed') }}</th></tr></thead>
+      <tbody>{% for name, n, total in s.by_occasion %}<tr><td>{{ name }}</td><td class="text-end">{{ n }}</td><td class="text-end">{{ total|inr }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<div class="panel-body text-body-secondary">{{ _('No bills on these dates.') }}</div>{% endif %}
+  </section></div>
+  <div class="col-lg-6"><section class="panel">
+    <div class="panel-head"><h2>{{ _('Dresses taken') }}</h2></div>
+    {% if s.by_garment %}<table class="table mb-0"><thead><tr><th>{{ _('Garment') }}</th><th class="text-end">{{ _('Dresses') }}</th></tr></thead>
+      <tbody>{% for name, q in s.by_garment %}<tr><td>{{ name }}</td><td class="text-end">{{ q }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<div class="panel-body text-body-secondary">{{ _('No bills on these dates.') }}</div>{% endif %}
+  </section></div>
+</div>
+{% endblock %}

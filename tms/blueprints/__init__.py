@@ -12,6 +12,7 @@ def owner_required(view):
         if not current_user.is_authenticated or not current_user.is_owner:
             abort(403)
         return view(*args, **kwargs)
+    wrapper.owner_only = True  # lets the security tests find every owner-only page
     return wrapper
 
 

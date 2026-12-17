@@ -53,12 +53,13 @@ def create_app(config: type[Config] = Config, overrides: dict | None = None) -> 
         dashboard,
         measurements,
         orders,
+        reports,
         sections,
         settings_bp,
         setup,
     )
     for bp in (auth.bp, setup.bp, dashboard.bp, sections.bp, settings_bp.bp, account.bp, customers.bp,
-               measurements.bp, bills.bp, orders.bp):
+               measurements.bp, bills.bp, orders.bp, reports.bp):
         app.register_blueprint(bp)
 
     _register_hooks(app)

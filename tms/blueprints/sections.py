@@ -5,11 +5,9 @@ from flask import Blueprint, render_template
 bp = Blueprint("sections", __name__)
 
 PLANNED = {
-    "payments": ("Payments", 3, "Advance, part payments and balances, with a full history."),
     "inventory": ("Inventory", 7, "Fabric and material stock."),
     "staff": ("Staff", 7, "Staff details and order assignment."),
     "expenses": ("Expenses", 7, "Daily shop expenses."),
-    "reports": ("Reports", 7, "Sales, collections, festival and marriage orders, from your real records."),
     "reminders": ("Reminders", 6, "Delivery, pending payment and birthday reminders through WhatsApp."),
 }
 

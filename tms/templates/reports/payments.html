@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Payments') }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _('Payments') }}</h1>
+<p class="page-lead">{{ _('Money received, from the saved bills. Corrections show as minus amounts.') }}</p>
+{% include "_macros/flashes.html" %}
+{% include "reports/_range.html" %}
+<div class="row g-3">
+  <div class="col-lg-4"><section class="panel">
+    <div class="panel-head"><h2>{{ _('Received') }}</h2></div>
+    <div class="panel-body">
+      <p class="display-6 fw-bold mb-3" data-testid="payments-total">{{ day.total_paise|inr }}</p>
+      {% for name, total in day.by_method %}<div class="d-flex justify-content-between border-bottom py-1"><span>{{ name }}</span><span>{{ total|inr }}</span></div>{% endfor %}
+    </div></section></div>
+  <div class="col-lg-8"><section class="panel">
+    <div class="panel-head"><h2>{{ _('%(n)s entries', n=day.rows|length) }}</h2></div>
+    {% if day.rows %}
+    <div class="table-responsive"><table class="table mb-0 align-middle">
+      <thead><tr><th>{{ _('Date') }}</th><th>{{ _('Bill') }}</th><th>{{ _('Customer') }}</th><th>{{ _('Type') }}</th><th>{{ _('Method') }}</th><th class="text-end">{{ _('Amount') }}</th></tr></thead>
+      <tbody>{% for p, b in day.rows %}
+        <tr><td>{{ p.paid_on.strftime('%d %b %Y') }}</td>
+          <td><a class="serial" href="{{ url_for('bills.show', bill_id=b.id) }}">{{ b.bill_no }}</a></td>
+          <td>{{ b.customer_name_on_bill }}</td>
+          <td>{{ {'advance': _('Advance'), 'payment': _('Payment'), 'reversal': _('Correction')}[p.kind] }}</td>
+          <td>{{ p.method.name if p.method else '—' }}</td>
+          <td class="text-end">{% if p.kind == 'reversal' %}−{% endif %}{{ p.amount_paise|inr }}</td></tr>
+      {% endfor %}</tbody></table></div>
+    {% else %}<div class="panel-body"><p class="mb-0 text-body-secondary">{{ _('No payments on these dates.') }}</p></div>{% endif %}
+  </section></div>
+</div>
+{% endblock %}

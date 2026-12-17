@@ -44,3 +44,15 @@ def test_measurements_on_bill_and_slips(page: Page, live_server):
     expect(slips).to_contain_text("36¼")
     expect(slips).to_contain_text("Two pleats")
     page.screenshot(path=f"{SHOTS}/bill-slips.png", full_page=True)
+
+
+def test_payments_and_reports_pages(page: Page, live_server):
+    page.set_viewport_size({"width": 1366, "height": 900})
+    login(page, live_server)
+    page.locator(".sidebar").get_by_role("link", name="Payments").click()
+    expect(page.get_by_role("heading", name="Payments", exact=True)).to_be_visible()
+    expect(page.get_by_test_id("payments-total")).to_contain_text("₹")
+    page.screenshot(path=f"{SHOTS}/payments.png", full_page=True)
+    page.locator(".sidebar").get_by_role("link", name="Reports").click()
+    expect(page.get_by_test_id("report-figures")).to_contain_text("Bills")
+    page.screenshot(path=f"{SHOTS}/reports.png", full_page=True)

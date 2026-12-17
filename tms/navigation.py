@@ -2,7 +2,7 @@
 
 from flask_babel import lazy_gettext as _l
 
-# (endpoint, label, Bootstrap icon, phase in which it is built; None = available now)
+# (endpoint, label, Bootstrap icon, "soon" marker: truthy = not built yet)
 NAV = [
     ("dashboard.index", _l("Dashboard"), "speedometer2", None),
     ("customers.index", _l("Customers"), "people", None),
@@ -11,11 +11,11 @@ NAV = [
     ("bills.index", _l("Search Bills"), "search", None),
     ("orders.index", _l("Orders"), "scissors", None),
     ("orders.ready", _l("Ready for Delivery"), "bag-check", None),
-    ("sections.payments", _l("Payments"), "cash-coin", 3),
+    ("reports.payments", _l("Payments"), "cash-coin", None),
     ("sections.inventory", _l("Inventory"), "boxes", 7),
     ("sections.staff", _l("Staff"), "person-badge", 7),
     ("sections.expenses", _l("Expenses"), "wallet2", 7),
-    ("sections.reports", _l("Reports"), "graph-up", 7),
+    ("reports.reports", _l("Reports"), "graph-up", None),
     ("sections.reminders", _l("Reminders"), "bell", 6),
     ("settings.index", _l("Settings & Backup"), "gear", None),
 ]

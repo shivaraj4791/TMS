@@ -1,0 +1,7 @@
+<form method="get" class="range-form d-flex flex-wrap align-items-end gap-2 mb-3">
+  <div><label class="form-label small mb-1" for="start">{{ _('From') }}</label>
+    <input class="form-control" type="date" id="start" name="start" value="{{ start.isoformat() }}"></div>
+  <div><label class="form-label small mb-1" for="end">{{ _('To') }}</label>
+    <input class="form-control" type="date" id="end" name="end" value="{{ end.isoformat() }}"></div>
+  <button class="btn btn-primary" type="submit">{{ _('Show') }}</button>
+</form>
