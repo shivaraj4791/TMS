@@ -1,0 +1,120 @@
+"""Customer QR page: no login, secret link, only safe fields, renewable, customer-only server copy."""
+
+import re
+
+from tms import create_app
+from tms.extensions import db
+from tms.models import Bill
+from tms.services import billing, customer_page, orders, settings
+from tms.services.database import immediate_transaction
+
+from .test_quick_bill import gid, make_bill, mid
+
+BASE = "https://test-shop.example.ts.net"
+
+
+def bill_with_measurements():
+    b = make_bill(**{f"qty_{gid('Pant')}": "1", f"amount_{gid('Pant')}": "600", "advance": "200",
+                     "method_id": str(mid("Cash")), "phone": "9000000055"})
+    with immediate_transaction():
+        billing.measure_item(b, b.items[0], {"pant_1": "39¾", "notes": "Secret test note"}, 1, update_profile=True)
+    return b
+
+
+def test_every_bill_gets_unguessable_token(setup_done):
+    with setup_done.app_context():
+        a, b = make_bill(**{f"qty_{gid('Pant')}": "1"}), make_bill(**{f"qty_{gid('Pant')}": "1"})
+        assert a.customer_token != b.customer_token
+        assert customer_page.TOKEN_RE.fullmatch(a.customer_token)
+
+
+def test_page_shows_status_and_money_but_never_private_details(setup_done):
+    with setup_done.app_context():
+        b = bill_with_measurements()
+        token, no = b.customer_token, b.bill_no
+    anon = setup_done.test_client()
+    r = anon.get(f"/c/{token}")
+    page = r.get_data(as_text=True)
+    assert r.status_code == 200 and no in page and "Order received" in page and "₹400.00" in page
+    assert "39¾" not in page and "Secret test note" not in page and "9000000055" not in page
+    assert "00055" not in page and "/login" not in page
+    assert r.headers["Cache-Control"] == "no-store" and "noindex" in r.headers["X-Robots-Tag"]
+    assert r.headers["Referrer-Policy"] == "no-referrer"
+    m = anon.get(f"/c/{token}/app.webmanifest")
+    assert m.status_code == 200 and m.json["start_url"] == f"/c/{token}"
+
+
+def test_ready_and_cancelled_states(setup_done):
+    with setup_done.app_context():
+        b = bill_with_measurements()
+        with immediate_transaction():
+            orders.change_status(b.order, "ready", 1)
+        token = b.customer_token
+        c = make_bill(**{f"qty_{gid('Shirt')}": "1"})
+        with immediate_transaction():
+            billing.cancel_bill(c, "Test", 1)
+        ctoken = c.customer_token
+    anon = setup_done.test_client()
+    assert "Ready - please collect" in anon.get(f"/c/{token}").get_data(as_text=True)
+    page = anon.get(f"/c/{ctoken}").get_data(as_text=True)
+    assert "Cancelled" in page and "Balance" not in page
+
+
+def test_bad_tokens_renewal_and_switch_off(setup_done, owner_client, staff_client):
+    with setup_done.app_context():
+        b = make_bill(**{f"qty_{gid('Pant')}": "1"})
+        bill_id, old = b.id, b.customer_token
+    anon = setup_done.test_client()
+    for bad in ("x", "a" * 32, old[:-1] + ("A" if old[-1] != "A" else "B")):
+        r = anon.get(f"/c/{bad}")
+        assert r.status_code == 404 and "does not work" in r.get_data(as_text=True)
+    assert staff_client.post(f"/bills/{bill_id}/customer-link/renew").status_code == 403
+    assert owner_client.post(f"/bills/{bill_id}/customer-link/renew").status_code == 302
+    with setup_done.app_context():
+        new = db.session.get(Bill, bill_id).customer_token
+    assert new != old and anon.get(f"/c/{old}").status_code == 404 and anon.get(f"/c/{new}").status_code == 200
+    with setup_done.app_context():
+        settings.update_many({"customer_page.enabled": False}, 1)
+        db.session.commit()
+    assert anon.get(f"/c/{new}").status_code == 404
+
+
+def test_qr_only_when_public_address_set(setup_done, owner_client):
+    with setup_done.app_context():
+        b = make_bill(**{f"qty_{gid('Pant')}": "1"})
+        bill_id, token = b.id, b.customer_token
+        assert customer_page.url_for_bill(b) is None
+    assert b"Customer QR is off" in owner_client.get(f"/bills/{bill_id}").data
+    assert b'data-testid="bill-qr"' not in owner_client.get(f"/bills/{bill_id}/print").data
+    r = owner_client.post("/settings/group/customers", data={"customer_page.base_url": "javascript:alert(1)",
+                                                               "customers.code_prefix": "C", "customer_page.enabled": "1"})
+    with setup_done.app_context():
+        assert settings.get("customer_page.base_url") == ""
+        settings.update_many({"customer_page.base_url": BASE + "/"}, 1)
+        db.session.commit()
+        assert customer_page.url_for_bill(db.session.get(Bill, bill_id)) == f"{BASE}/c/{token}"
+    page = owner_client.get(f"/bills/{bill_id}").get_data(as_text=True)
+    assert f"{BASE}/c/{token}" in page and "<svg" in page and "Send link on WhatsApp" in page
+    assert b'data-testid="bill-qr"' in owner_client.get(f"/bills/{bill_id}/print").data
+    assert r.status_code in (200, 400)
+
+
+def test_public_only_copy_has_nothing_but_the_customer_page(setup_done, monkeypatch):
+    with setup_done.app_context():
+        token = make_bill(**{f"qty_{gid('Pant')}": "1"}).customer_token
+    public = create_app(overrides={"TMS_PUBLIC_ONLY": True, "SQLALCHEMY_DATABASE_URI": setup_done.config["SQLALCHEMY_DATABASE_URI"]})
+    endpoints = {r.endpoint for r in public.url_map.iter_rules()}
+    assert endpoints == {"static", "public.bill", "public.manifest"}
+    c = public.test_client()
+    assert c.get(f"/c/{token}").status_code == 200
+    for url in ("/", "/login", "/settings/", "/bills/", "/customers/", "/settings/backup", "/setup"):
+        assert c.get(url).status_code == 404, url
+    assert c.post("/login", data={"username": "owner"}).status_code in (404, 405)
+    assert "script-src 'none'" in c.get(f"/c/{token}").headers["Content-Security-Policy"]
+    with public.app_context():
+        db.engine.dispose()
+
+
+def test_qr_svg_encodes_url():
+    svg = customer_page.qr_svg(f"{BASE}/c/abc")
+    assert svg.startswith("<svg") and re.search(r"<path", svg)

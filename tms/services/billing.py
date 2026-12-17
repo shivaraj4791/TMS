@@ -7,6 +7,7 @@ order history entry and the advance payment. Bill numbers are never reused.
 from __future__ import annotations
 
 import re
+import secrets
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -163,6 +164,16 @@ def _resolve_customer(form: dict, user_id: int) -> Customer:
     return customer
 
 
+def new_customer_token() -> str:
+    return secrets.token_urlsafe(24)  # 192 bits: cannot be guessed
+
+
+def renew_customer_link(bill: Bill, user_id: int) -> None:
+    """Owner: make the old QR/link stop working (for example if a bill photo was shared)."""
+    bill.customer_token = new_customer_token()
+    audit.record(user_id, "bill.customer_link_renewed", "bill", bill.id, {"bill_no": bill.bill_no})
+
+
 def create_quick_bill(form: dict, user_id: int) -> Bill:
     """Must run inside immediate_transaction(). Validates everything before using a number."""
     name = re.sub(r"\s+", " ", (form.get("full_name") or "").strip())
@@ -204,7 +215,7 @@ def create_quick_bill(form: dict, user_id: int) -> Bill:
     customer = _resolve_customer(form, user_id)
     if not paper:
         bill_no = _next_auto_number()
-    bill = Bill(bill_no=bill_no, number_source="paper" if paper else "auto", bill_date=bill_date,
+    bill = Bill(customer_token=new_customer_token(), bill_no=bill_no, number_source="paper" if paper else "auto", bill_date=bill_date,
                 customer_id=customer.id, customer_name_on_bill=name, phone_on_bill=phone_raw,
                 occasion_id=occasion.id if occasion else None, expected_delivery_date=delivery,
                 subtotal_paise=subtotal, discount_paise=discount, final_paise=final, paid_paise=0,

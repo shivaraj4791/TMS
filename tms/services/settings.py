@@ -41,7 +41,7 @@ class SettingDef:
 GROUPS: list[tuple[str, str, str]] = [
     ("shop", "Shop details", "Name, phones, address and timings printed on bills."),
     ("bill", "Bill and numbering", "Bill numbers and the printed bill's wording."),
-    ("customers", "Customers", "Customer ID format."),
+    ("customers", "Customers", "Customer ID format and the customer QR page."),
     ("measurements", "Measurements", "Units and how slip markings are handled."),
     ("messages", "Customer messages", "WhatsApp message sent when clothes are ready."),
     ("backup", "Automatic backup", "A daily copy of the database and photos."),
@@ -115,6 +115,11 @@ DEFS: list[SettingDef] = [
     SettingDef("security.lockout_minutes", "int", 15, "security", "Lock duration (minutes)",
                min_value=1, max_value=1440),
     # System
+    SettingDef("customer_page.enabled", "bool", True, "customers", "Customers can open their bill by QR (no login)",
+               help="Shows order status, delivery date and balance only. Never measurements or phone numbers."),
+    SettingDef("customer_page.base_url", "str", "", "customers", "Public address for the customer QR",
+               help="Example: https://markandeya.example.ts.net . Leave empty until it is set up (see docs/customer-qr.md); "
+                    "then no QR is printed.", max_length=200),
     SettingDef("system.language", "choice", "en", "system", "Language",
                choices=(("en", "English"), ("te", "తెలుగు (Telugu)")),
                help="Telugu screens are completed in Phase 7."),
@@ -184,6 +189,11 @@ def update_many(values: dict, user_id: int | None) -> list[str]:
         closes = clean.get("shop.closes", get("shop.closes"))
         if opens >= closes:
             raise ValidationError("Closing time must be after opening time.")
+    if clean.get("customer_page.base_url"):
+        url = clean["customer_page.base_url"].rstrip("/")
+        if not re.fullmatch(r"https?://[A-Za-z0-9.-]+(:\d{1,5})?", url):
+            raise ValidationError("Public address must look like https://name.example.ts.net (no page path).")
+        clean["customer_page.base_url"] = url
     current = get_many(list(clean))
     changed = [k for k, v in clean.items() if current[k] != v]
     for key in changed:

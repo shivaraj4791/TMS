@@ -3,6 +3,10 @@
     python run.py            # this computer only (http://127.0.0.1:5000)
     python run.py --lan      # also phones on the shop Wi-Fi (asks for confirmation)
     python run.py --no-browser   # do not open the browser automatically
+
+The customer QR page is also served on http://127.0.0.1:5050 by a separate copy of the app that
+contains ONLY the customer page (no login, staff or settings pages). Point the free tunnel at that
+port, never at 5000. See docs/customer-qr.md.
 """
 
 import argparse
@@ -11,7 +15,7 @@ import sys
 import threading
 import webbrowser
 
-from waitress import serve
+from waitress import create_server, serve
 
 from tms import create_app
 from tms.config import MIGRATIONS_DIR
@@ -31,6 +35,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=5000)
     parser.add_argument("--lan", action="store_true", help="allow phones on the same Wi-Fi")
     parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    parser.add_argument("--public-port", type=int, default=5050, help="port of the customer-only page (0 = off)")
     args = parser.parse_args()
 
     app = create_app()
@@ -41,6 +46,13 @@ def main() -> None:
         from tms.services import settings
 
         lan = args.lan or bool(settings.get("system.lan_mode"))
+        customer_page_on = bool(settings.get("customer_page.enabled"))
+
+    if customer_page_on and args.public_port:
+        public_app = create_app(overrides={"TMS_PUBLIC_ONLY": True})
+        public = create_server(public_app, host="127.0.0.1", port=args.public_port, threads=4)
+        threading.Thread(target=public.run, daemon=True).start()
+        print(f"Customer QR page (customer-only copy): http://127.0.0.1:{args.public_port}")
 
     host = "127.0.0.1"
     if lan:

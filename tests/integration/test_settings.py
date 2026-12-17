@@ -164,3 +164,15 @@ def test_dashboard_customer_counts_are_real(owner_client, setup_done):
     import re
     figures = re.search(r'data-testid="customer-figures">(.*?)</dl>', page, re.S).group(1)
     assert re.search(r"Total customers</dt><dd>2<", figures) and re.search(r"New</dt><dd>2<", figures)
+
+
+def test_switch_settings_save_on_and_off(owner_client, setup_done):
+    """The form sends a hidden "0" before the ticked box's "1"; the tick must win."""
+    from tms.services import settings
+    form = {"customers.code_prefix": "C", "customer_page.base_url": ""}
+    owner_client.post("/settings/group/customers", data={**form, "customer_page.enabled": ["0", "1"]})
+    with setup_done.app_context():
+        assert settings.get("customer_page.enabled") is True
+    owner_client.post("/settings/group/customers", data={**form, "customer_page.enabled": "0"})
+    with setup_done.app_context():
+        assert settings.get("customer_page.enabled") is False

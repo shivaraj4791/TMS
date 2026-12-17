@@ -45,6 +45,28 @@ def create_app(config: type[Config] = Config, overrides: dict | None = None) -> 
     def load_user(user_id: str):
         return db.session.get(models.User, int(user_id))
 
+    from .blueprints import public
+
+    app.register_blueprint(public.bp)
+    if app.config.get("TMS_PUBLIC_ONLY"):
+        # Internet-facing copy: ONLY the customer page and static files. No login, settings or staff pages exist here.
+        from .services.money import format_inr
+
+        app.jinja_env.filters["inr"] = format_inr
+        app.register_error_handler(404, public.not_found)
+        app.register_error_handler(405, public.not_found)
+
+        @app.after_request
+        def public_headers(resp):
+            resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+            resp.headers.setdefault("X-Frame-Options", "DENY")
+            resp.headers.setdefault("Referrer-Policy", "no-referrer")
+            resp.headers.setdefault("Content-Security-Policy",
+                                    "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; "
+                                    "font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+            return resp
+        return app
+
     from .blueprints import (
         account,
         auth,
@@ -74,7 +96,7 @@ def create_app(config: type[Config] = Config, overrides: dict | None = None) -> 
 def _register_hooks(app: Flask) -> None:
     from .services import settings, setup
 
-    open_endpoints = {"auth.login", "setup.wizard", "static"}
+    open_endpoints = {"auth.login", "setup.wizard", "static", "public.bill", "public.manifest"}
 
     @app.before_request
     def require_setup_and_idle_timeout():

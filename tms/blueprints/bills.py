@@ -72,7 +72,10 @@ def show(bill_id):
         db.select(MeasurementSnapshot).where(MeasurementSnapshot.id.in_(snapshot_ids))).scalars()}
     saved_ids = {i.garment_type_id: bool(measurements.latest_profile(bill.customer_id, i.garment_type_id))
                  for i in bill.items}
+    from ..services import customer_page
+    link = customer_page.url_for_bill(bill)
     return render_template("bills/show.html", bill=bill, snapshots=snapshots, saved_ids=saved_ids,
+                           customer_link=link, customer_qr=customer_page.qr_svg(link) if link else None,
                            by_section=measurements.values_by_section, labels=orders.LABELS, allowed=orders.ALLOWED,
                            notes=notifications.for_bill(bill.id), note_labels=notifications.STATUS_LABELS,
                            whatsapp_url=notifications.whatsapp_url, tel_url=notifications.tel_url,
@@ -139,7 +142,10 @@ def print_bill(bill_id):
         h, m = (int(x) for x in hhmm.split(":"))
         return f"{(h % 12) or 12}.{m:02d} {'AM' if h < 12 else 'PM'}"
 
+    from ..services import customer_page
+    link = customer_page.url_for_bill(bill) if bill.status == "active" else None
     return render_template("bills/print.html", bill=bill, s=settings.get_many(), printed=printed,
+                           customer_qr=customer_page.qr_svg(link, scale=2) if link else None,
                            by_garment=by_garment, extra=[i for i in bill.items if i.garment_type_id not in printed_ids],
                            only_advance=all(p.kind == "advance" for p in bill.payments),
                            rupees=lambda p: ("-" if p < 0 else "") + _indian_group(abs(p) // 100),
@@ -216,3 +222,13 @@ def print_slips(bill_id):
                 if section in item.garment_type.slip_section_list:
                     slips[section].append((item, snap, values))
     return render_template("bills/slips.html", bill=bill, slips=slips, s=settings.get_many())
+
+
+@bp.route("/<int:bill_id>/customer-link/renew", methods=["POST"])
+@owner_required
+def renew_customer_link(bill_id):
+    bill = bill_or_404(bill_id)
+    svc.renew_customer_link(bill, current_user.id)
+    db.session.commit()
+    flash("New customer link made. The old QR no longer works; print the bill again for the customer.", "success")
+    return redirect(url_for("bills.show", bill_id=bill.id) + "#customer-link")

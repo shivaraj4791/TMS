@@ -23,6 +23,9 @@ Create the owner login, check the shop details, and enter the **first digital bi
 ## 5. Phones on the shop Wi-Fi (optional)
 Double-click **`start-lan.bat`** instead and type `YES`. The window shows an address such as `http://192.168.1.20:5000` to open on the phone. Use this only on the shop's own password-protected Wi-Fi. Windows may ask to allow Python through the firewall: allow it for **Private networks only**.
 
+## 5b. Customer QR on the bill (optional)
+Customers scan the QR on their bill to see status and balance, no login. Setup steps: [customer-qr.md](customer-qr.md).
+
 ## 6. Backups
 - A backup is made automatically once a day (Settings & Backup → Backup). The last 30 are kept in `instance\backups`.
 - **Once a week copy the newest backup to a pen drive or Google Drive.** A backup on the same computer does not help if the computer is lost or the disk fails.

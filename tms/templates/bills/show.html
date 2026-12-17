@@ -99,6 +99,32 @@
   </div>
 </section>
 
+<section class="panel mt-3" id="customer-link">
+  <div class="panel-head"><h2>{{ _('Customer QR') }}</h2></div>
+  <div class="panel-body">
+    {% if customer_link %}
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+      <div class="customer-qr" data-testid="customer-qr">{{ customer_qr|safe }}</div>
+      <div class="flex-grow-1">
+        <p class="mb-2">{{ _('The customer scans this (it is also printed on the bill) to see status, delivery date and balance. No login. Measurements and phone numbers are never shown.') }}</p>
+        <p class="mb-2 small text-break"><a href="{{ customer_link }}" rel="noopener" target="_blank">{{ customer_link }}</a></p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-sm btn-success" href="https://wa.me/{{ bill.customer.phone_e164.lstrip('+') }}?text={{ (_('Your order status at %(shop)s, bill %(n)s:', shop=shop['shop.name'], n=bill.bill_no) ~ ' ' ~ customer_link)|urlencode }}" rel="noopener" target="_blank"><i class="bi bi-whatsapp" aria-hidden="true"></i> {{ _('Send link on WhatsApp') }}</a>
+          {% if current_user.is_owner %}
+          <form method="post" action="{{ url_for('bills.renew_customer_link', bill_id=bill.id) }}" data-confirm="{{ _('Make a new link? The QR already given to the customer will stop working.') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-secondary" type="submit">{{ _('Make a new link') }}</button></form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <p class="mb-0 text-body-secondary">{{ _('Customer QR is off until the public address is set.') }}
+      {% if current_user.is_owner %}<a href="{{ url_for('settings.group', group='customers') }}">{{ _('Set it in Settings → Customers') }}</a>{% endif %}</p>
+    {% endif %}
+  </div>
+</section>
+
 <section class="panel mt-3"><div class="panel-head"><h2>{{ _('History') }}</h2></div>
   <div class="panel-body"><ol class="history">
     {% for h in bill.order.history %}<li><span class="text-body-secondary">{{ h.created_at|localtime }}</span> · {{ _(labels[h.to_status]) }}{% if h.note %} · {{ h.note }}{% endif %}</li>{% endfor %}

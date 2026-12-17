@@ -29,7 +29,7 @@ def group(group):
     error = None
     values = settings.get_many([d.key for d in defs])
     if request.method == "POST":
-        submitted = {d.key: (request.form.get(d.key) if d.kind != "bool" else request.form.get(d.key, "0"))
+        submitted = {d.key: (request.form.get(d.key) if d.kind != "bool" else (request.form.getlist(d.key) or ["0"])[-1])
                      for d in defs}
         try:
             changed = settings.update_many(submitted, current_user.id)

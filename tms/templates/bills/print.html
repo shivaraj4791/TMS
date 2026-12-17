@@ -55,7 +55,9 @@
       Delivery Date <span class="cb-fill">{{ bill.expected_delivery_date.strftime('%d-%m-%Y') if bill.expected_delivery_date else '' }}</span> {{ t12(s['shop.delivery_time_default']) }}</p>
     {% if s['bill.terms_te'] %}<p class="cb-terms te">{{ s['bill.terms_te'] }}</p>{% endif %}
     {% if s['bill.terms_en'] %}<p class="cb-terms">{{ s['bill.terms_en'] }}</p>{% endif %}
-    <div class="cb-sign"><span class="cb-script">Thank you !</span><span class="cb-script">Signature</span></div>
+    <div class="cb-sign"><span class="cb-script">Thank you !</span>
+      {% if customer_qr %}<span class="cb-qr" data-testid="bill-qr">{{ customer_qr|safe }}<span>Scan: your order status<br><span class="te">మీ ఆర్డర్ స్థితి</span></span></span>{% endif %}
+      <span class="cb-script">Signature</span></div>
   </footer>
   {% if bill.status == 'cancelled' %}<div class="cb-cancelled">CANCELLED</div>{% endif %}
 </article>

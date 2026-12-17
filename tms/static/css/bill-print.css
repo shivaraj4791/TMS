@@ -34,6 +34,9 @@
 .cb-foot p { margin: 0 0 1mm; }
 .cb-terms.te { font-size: 10pt; font-weight: 600; color: var(--ink-deep); }
 .cb-sign { display: flex; justify-content: space-between; margin-top: 3mm; }
+.cb-sign { align-items: flex-end; }
+.cb-qr { display: flex; align-items: center; gap: 2mm; font-size: 7.5pt; color: var(--text); line-height: 1.2; }
+.cb-qr svg { width: 19mm; height: 19mm; }
 .cb-script { font-family: Georgia, serif; font-style: italic; font-size: 11pt; }
 .cb-cancelled { position: absolute; inset: 40% 0 auto; text-align: center; font-size: 34pt; font-weight: 700; color: rgba(192, 57, 43, .35); transform: rotate(-18deg); }
 @media print {

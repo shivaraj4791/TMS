@@ -1,0 +1,50 @@
+/* Customer bill page: phone first, large type, English + Telugu. Fonts are bundled (works offline). */
+@font-face { font-family: "Noto Sans Telugu"; font-weight: 400; font-display: swap; unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC;
+  src: url("../vendor/fonts/noto-sans-telugu-telugu-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans Telugu"; font-weight: 600 700; font-display: swap; unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC;
+  src: url("../vendor/fonts/noto-sans-telugu-telugu-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Roboto Slab"; font-weight: 700; font-display: swap;
+  src: url("../vendor/fonts/roboto-slab-latin-700-normal.woff2") format("woff2"); }
+:root { --ink: #1F7FC1; --ink-deep: #145A8A; --rule: #BFDDF0; --wash: #EEF6FC; --serial: #C0392B;
+  --text: #1E2B36; --muted: #5B6B78; --ok: #1E8449;
+  --sans: "Noto Sans Telugu", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--wash); color: var(--text); font: 18px/1.45 var(--sans); }
+.cu { max-width: 480px; margin: 0 auto; padding: 16px 14px 32px; }
+.cu-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.cu-logo { width: 52px; height: 52px; }
+.cu-shop { font: 700 1.15rem/1.2 "Roboto Slab", Georgia, serif; color: var(--ink-deep); letter-spacing: .02em; }
+.cu-hello { color: var(--muted); }
+.cu-card { background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.cu-billno { display: grid; justify-items: center; text-align: center; }
+.cu-label { color: var(--muted); font-size: .95rem; }
+.cu-serial { color: var(--serial); font: 700 3rem/1.1 "Roboto Slab", Georgia, serif; letter-spacing: .04em; }
+.cu-sub { color: var(--muted); }
+.cu-now { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.cu-now-te { font-size: 1.3rem; margin-bottom: 12px; }
+.cu-status-ready { border-color: var(--ok); background: #EAF7EF; }
+.cu-status-ready .cu-now, .cu-status-ready .cu-now-te { color: var(--ok); }
+.cu-status-cancelled { border-color: #adb5bd; }
+.cu-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.cu-steps li { display: grid; justify-items: center; text-align: center; font-size: .78rem; color: #8a99a5; line-height: 1.2; }
+.cu-steps i { font-size: 1.5rem; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid #c9d3db; margin-bottom: 4px; background: #fff; }
+.cu-steps li.done { color: var(--ink-deep); }
+.cu-steps li.done i { border-color: var(--ink); color: var(--ink); }
+.cu-steps li.now { color: var(--text); font-weight: 700; }
+.cu-steps li.now i { background: var(--ink); border-color: var(--ink); color: #fff; }
+.cu-status-ready .cu-steps li.now i { background: var(--ok); border-color: var(--ok); }
+.cu-date { margin: 14px 0 0; }
+.cu-money div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.cu-money div:last-child { border-bottom: 0; }
+.cu-balance strong { font-size: 1.35rem; }
+.cu-balance.due strong { color: var(--serial); }
+.cu-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.cu-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; border-radius: 14px;
+  font-size: 1.1rem; font-weight: 700; text-decoration: none; color: #fff; }
+.cu-call { background: var(--ink); }
+.cu-wa { background: #1E8449; }
+.cu-btn:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.cu-foot { color: var(--muted); font-size: .92rem; }
+.cu-foot p { margin: 0 0 6px; }
+.cu-tip { margin-top: 12px !important; padding: 10px; border: 1px dashed var(--ink); border-radius: 10px; background: #fff; }

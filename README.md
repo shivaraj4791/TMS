@@ -12,6 +12,7 @@ camera/OCR assisted entry, WhatsApp click-to-chat notifications, backup and rest
 - **Orders:** Received → In progress → Ready → Delivered, overdue list, Ready for Delivery with one-tap **Call**, **SMS** and **WhatsApp** from the shop phone (free, no gateway).
 - **Payments:** advances, part payments, owner corrections (never deleted), payments list by date and method.
 - **Reports (owner):** bills, billed, collected, cancelled, balance to collect, by occasion and by garment, for any dates.
+- **Customer QR (no login):** QR on every printed bill opens that bill's status, delivery date and balance on the customer's phone, in English and Telugu. Customer-only copy of the app for the internet; see [docs/customer-qr.md](docs/customer-qr.md).
 - **Customers, Search Bills, Dashboard** with real figures only.
 - **Settings & Backup:** shop details, bill numbering, garments and rates, occasions, payment methods, slip labels, messages, users, daily automatic backup, download and verified restore.
 - **Security:** logins with lockout and idle logout, owner-only pages, CSRF on every form, strict browser headers, this computer only unless LAN is switched on.
