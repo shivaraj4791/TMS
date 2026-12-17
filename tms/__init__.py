@@ -135,7 +135,12 @@ def _register_template_helpers(app: Flask) -> None:
             shop = settings.get_many(["shop.name", "shop.brand", "shop.proprietor"])
         except Exception:
             shop = {"shop.name": "MARKANDEYA TAILORS", "shop.brand": "Slimfit", "shop.proprietor": ""}
-        return {"NAV": NAV, "MOBILE_BAR": MOBILE_BAR, "shop": shop}
+        try:
+            from .services import sms
+            sms_enabled = sms.is_enabled()
+        except Exception:
+            sms_enabled = False
+        return {"NAV": NAV, "MOBILE_BAR": MOBILE_BAR, "shop": shop, "sms_enabled": sms_enabled}
 
 
 def _register_errors(app: Flask) -> None:

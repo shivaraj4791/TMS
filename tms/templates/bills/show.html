@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros/orders.html" import status_badge, status_buttons, inform %}
+{% from "_macros/orders.html" import status_badge, status_buttons, inform with context %}
 {% block title %}{{ _('Bill %(n)s', n=bill.bill_no) }}{% endblock %}
 {% block content %}
 {% set here = url_for('bills.show', bill_id=bill.id) %}

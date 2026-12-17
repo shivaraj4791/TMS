@@ -25,6 +25,8 @@
       </select>
       {% elif d.kind == 'time' %}
       <input class="form-control" type="time" id="{{ d.key }}" name="{{ d.key }}" value="{{ values[d.key] }}">
+      {% elif d.kind == 'secret' %}
+      <input class="form-control" type="password" id="{{ d.key }}" name="{{ d.key }}" value="" autocomplete="new-password" placeholder="{{ _('Saved') if values[d.key] else _('Not set') }}">
       {% elif d.kind == 'int' %}
       <input class="form-control" inputmode="numeric" id="{{ d.key }}" name="{{ d.key }}" value="{{ values[d.key] }}">
       {% else %}
@@ -37,4 +39,15 @@
   </div></section>
   <button class="btn btn-primary" type="submit">{{ _('Save changes') }}</button>
 </form>
+{% if meta[0] == 'sms' %}
+<section class="panel mt-4"><div class="panel-head"><h2>{{ _('Send a test SMS') }}</h2></div><div class="panel-body">
+  <form method="post" action="{{ url_for('settings.sms_test') }}" class="d-flex flex-wrap gap-2" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="visually-hidden" for="test_phone">{{ _('Mobile number') }}</label>
+    <input class="form-control w-auto" id="test_phone" name="phone" inputmode="tel" placeholder="{{ _('Your mobile number') }}">
+    <button class="btn btn-outline-primary" type="submit">{{ _('Send test SMS') }}</button>
+  </form>
+  <p class="form-text mt-2 mb-0">{{ _('Setup: install SMS Gateway for Android on the shop phone, switch on Local Server, and copy its address, username and password here.') }}</p>
+</div></section>
+{% endif %}
 {% endblock %}

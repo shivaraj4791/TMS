@@ -157,3 +157,19 @@ def measurement_slips():
             return redirect(url_for("settings.measurement_slips"))
     sections = {s: measurements.template_fields(s, include_inactive=True) for s in ("pant", "shirt")}
     return render_template("settings/measurement_slips.html", sections=sections, error=error), (400 if error else 200)
+
+
+@bp.route("/sms-test", methods=["POST"])
+@owner_required
+def sms_test():
+    from ..services import sms
+    from ..services.phones import normalize_phone
+
+    try:
+        _, phone = normalize_phone(request.form.get("phone"))
+        sms.send(phone, f"{settings.get('shop.name')}: test SMS from the shop app.")
+    except ServiceError as exc:
+        flash(f"Test SMS not sent: {exc}", "warning")
+    else:
+        flash("Test SMS handed to the shop phone. Check that it arrives.", "success")
+    return redirect(url_for("settings.group", group="sms"))
