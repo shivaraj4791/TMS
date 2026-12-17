@@ -6,6 +6,13 @@ date, total / paid / balance, and Call / WhatsApp buttons for the shop. **Never*
 phone numbers or other bills. English and Telugu, large text. No app store: the page can be saved
 with *browser menu ⋮ → Add to Home screen* and then opens like an app.
 
+## Shop QR card (one QR at the counter, like a UPI card)
+**Settings & Backup → Shop QR card → Print card.** Stand it at the counter. A customer scans it,
+types their **mobile number and bill number** (the red number), and sees that order plus their other
+open orders. Asking for the bill number as well stops anyone from seeing a stranger's orders just by
+typing a phone number. After 5 wrong tries for a mobile, that mobile must wait 30 minutes.
+The page can be added to the home screen so next time it opens like an app.
+
 ## Safety
 - The link is 192 random bits: it cannot be guessed. Typing a phone number gets nothing.
 - `start.bat` runs a **second copy** of the app on `http://127.0.0.1:5050` that contains only the
@@ -26,7 +33,7 @@ Uses Tailscale Funnel (free personal plan, fixed address, HTTPS).
    ```
    It prints an address like `https://shop-pc.tail1234.ts.net`. **Port 5050 only, never 5000.**
 4. In the app: **Settings & Backup → Customers → Public address for the customer QR** → paste
-   that address → Save.
+   that address → Save. Then print the **Shop QR card**.
 5. Open any bill: the Customer QR panel now shows the QR and a **Send link on WhatsApp** button,
    and the printed bill carries the QR.
 

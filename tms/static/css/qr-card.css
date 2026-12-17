@@ -1,0 +1,26 @@
+/* Counter standee card, like a UPI payment card: blue band, big QR, three steps. Prints on A5. */
+@page { size: A5 portrait; margin: 6mm; }
+.qr-card-page { background: #eef3f7; padding: 1rem; }
+.qr-card { max-width: 128mm; margin: 0 auto; background: #fff; border-radius: 6mm; overflow: hidden;
+  border: 2.5mm solid var(--ink); text-align: center; color: var(--text); font-family: "Noto Sans Telugu", var(--sans); }
+.qc-top { background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; gap: 4mm; padding: 5mm 4mm 4mm; }
+.qc-logo { width: 17mm; height: 17mm; background: #fff; border-radius: 50%; padding: 1mm; }
+.qc-name { font-family: var(--slab); font-weight: 700; font-size: 22pt; line-height: 1; letter-spacing: .03em; text-align: left; }
+.qc-name span { display: block; font-size: 12pt; letter-spacing: .3em; margin-top: 1.5mm; opacity: .9; }
+.qc-ask { padding: 5mm 4mm 2mm; }
+.qc-ask-en { font-size: 17pt; font-weight: 700; color: var(--ink-deep); }
+.qc-ask-te { font-size: 13pt; font-weight: 600; }
+.qc-qr { margin: 2mm auto 3mm; width: 70mm; padding: 3mm; border: .6mm solid var(--rule); border-radius: 4mm; }
+.qc-qr svg { width: 100%; height: auto; display: block; }
+.qc-steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; padding: 0 4mm; margin: 0 0 4mm; }
+.qc-steps li { display: grid; justify-items: center; font-size: 8.5pt; line-height: 1.25; }
+.qc-steps i { font-size: 15pt; color: var(--ink); width: 11mm; height: 11mm; border-radius: 50%; border: .5mm solid var(--ink);
+  display: grid; place-items: center; margin-bottom: 1mm; }
+.qc-steps span[lang="te"] { color: var(--muted); }
+.qc-foot { background: var(--wash); border-top: .5mm solid var(--rule); padding: 3mm; font-weight: 700; font-size: 11pt; color: var(--ink-deep); }
+.qc-url { font-weight: 400; font-size: 7pt; color: var(--muted); margin-top: 1mm; word-break: break-all; }
+@media print {
+  .qr-card-page { background: #fff; padding: 0; }
+  .no-print { display: none !important; }
+  .qr-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

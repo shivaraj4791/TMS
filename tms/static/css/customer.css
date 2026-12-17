@@ -48,3 +48,15 @@ body { margin: 0; background: var(--wash); color: var(--text); font: 18px/1.45 v
 .cu-foot { color: var(--muted); font-size: .92rem; }
 .cu-foot p { margin: 0 0 6px; }
 .cu-tip { margin-top: 12px !important; padding: 10px; border: 1px dashed var(--ink); border-radius: 10px; background: #fff; }
+.cu-form { display: grid; gap: 6px; }
+.cu-form label { font-weight: 600; margin-top: 8px; }
+.cu-form input { font: inherit; font-size: 1.35rem; padding: 12px 14px; border: 2px solid var(--rule); border-radius: 12px; width: 100%; }
+.cu-form input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(31, 127, 193, .2); }
+.cu-submit { margin-top: 14px; border: 0; width: 100%; cursor: pointer; font: inherit; font-weight: 700; font-size: 1.15rem; }
+.cu-error { background: #fdf0ee; color: var(--serial); border: 1px solid #f1c4bf; border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; }
+.cu-others a { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--rule); color: var(--text); text-decoration: none; }
+.cu-others a:last-child { border-bottom: 0; }
+.cu-others .serial { color: var(--serial); font-weight: 700; }
+.cu-others h2 { font-size: 1.05rem; margin: 0 0 4px; }
+.cu-back { display: inline-block; margin-bottom: 10px; color: var(--ink-deep); }
+h1.cu-now { margin: 0; }

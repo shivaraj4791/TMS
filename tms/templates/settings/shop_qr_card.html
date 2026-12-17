@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _('Shop QR card') }} · {{ s['shop.name'] }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/qr-card.css') }}">
+</head>
+<body class="qr-card-page">
+<p class="no-print"><a href="{{ url_for('settings.index') }}">← {{ _('Settings & Backup') }}</a>
+  {% if qr %}· <button type="button" class="btn btn-primary btn-sm" data-print>{{ _('Print card') }}</button>{% endif %}</p>
+{% if not qr %}
+<div class="panel no-print" style="max-width: 560px"><div class="panel-body">
+  <p class="mb-2"><strong>{{ _('The card needs the public address first.') }}</strong></p>
+  <p class="mb-0">{{ _('Set it in') }} <a href="{{ url_for('settings.group', group='customers') }}">{{ _('Settings → Customers') }}</a>.
+    {{ _('Steps: docs/customer-qr.md') }}</p>
+</div></div>
+{% else %}
+<article class="qr-card" data-testid="shop-qr-card">
+  <header class="qc-top">
+    <img src="{{ url_for('static', filename='img/badge.svg') }}" alt="" class="qc-logo">
+    <div class="qc-name">{{ s['shop.name'].replace(' TAILORS', '') }}<span>TAILORS</span></div>
+  </header>
+  <div class="qc-ask">
+    <div class="qc-ask-en">Scan to see your order</div>
+    <div class="qc-ask-te" lang="te">మీ ఆర్డర్ చూడటానికి స్కాన్ చేయండి</div>
+  </div>
+  <div class="qc-qr">{{ qr|safe }}</div>
+  <ol class="qc-steps">
+    <li><i class="bi bi-qr-code-scan" aria-hidden="true"></i><span>Scan with phone camera</span><span lang="te">కెమెరాతో స్కాన్</span></li>
+    <li><i class="bi bi-phone" aria-hidden="true"></i><span>Type mobile + bill no.</span><span lang="te">మొబైల్ + బిల్ నం.</span></li>
+    <li><i class="bi bi-bag-check" aria-hidden="true"></i><span>See ready date &amp; balance</span><span lang="te">తేదీ, బాకీ చూడండి</span></li>
+  </ol>
+  <footer class="qc-foot">
+    <i class="bi bi-telephone-fill" aria-hidden="true"></i> {{ [s['shop.phone_1'], s['shop.phone_2']]|select|join(' · ') }}
+    <div class="qc-url">{{ url }}</div>
+  </footer>
+</article>
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

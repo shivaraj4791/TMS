@@ -53,6 +53,13 @@
   </section>
   {% endif %}
 
+  {% if others %}
+  <section class="cu-card cu-others" data-testid="cu-others">
+    <h2>Your other orders · మీ ఇతర ఆర్డర్లు</h2>
+    {% for no, tok, st in others %}<a href="{{ url_for('public.bill', token=tok) }}"><span class="serial">{{ no }}</span><span>{{ st }}</span></a>{% endfor %}
+  </section>
+  {% endif %}
+
   <nav class="cu-actions">
     {% if tel %}<a class="cu-btn cu-call" href="{{ tel }}"><i class="bi bi-telephone-fill" aria-hidden="true"></i> Call shop · కాల్</a>{% endif %}
     {% if wa %}<a class="cu-btn cu-wa" href="{{ wa }}" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>{% endif %}

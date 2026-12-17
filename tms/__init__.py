@@ -63,7 +63,7 @@ def create_app(config: type[Config] = Config, overrides: dict | None = None) -> 
             resp.headers.setdefault("Referrer-Policy", "no-referrer")
             resp.headers.setdefault("Content-Security-Policy",
                                     "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; "
-                                    "font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+                                    "font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
             return resp
         return app
 
@@ -96,7 +96,7 @@ def create_app(config: type[Config] = Config, overrides: dict | None = None) -> 
 def _register_hooks(app: Flask) -> None:
     from .services import settings, setup
 
-    open_endpoints = {"auth.login", "setup.wizard", "static", "public.bill", "public.manifest"}
+    open_endpoints = {"auth.login", "setup.wizard", "static", "public.bill", "public.manifest", "public.shop", "public.shop_manifest"}
 
     @app.before_request
     def require_setup_and_idle_timeout():

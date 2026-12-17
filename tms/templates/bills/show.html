@@ -111,6 +111,7 @@
         <div class="d-flex flex-wrap gap-2">
           <a class="btn btn-sm btn-success" href="https://wa.me/{{ bill.customer.phone_e164.lstrip('+') }}?text={{ (_('Your order status at %(shop)s, bill %(n)s:', shop=shop['shop.name'], n=bill.bill_no) ~ ' ' ~ customer_link)|urlencode }}" rel="noopener" target="_blank"><i class="bi bi-whatsapp" aria-hidden="true"></i> {{ _('Send link on WhatsApp') }}</a>
           {% if current_user.is_owner %}
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('settings.shop_qr_card') }}"><i class="bi bi-qr-code" aria-hidden="true"></i> {{ _('Shop QR card') }}</a>
           <form method="post" action="{{ url_for('bills.renew_customer_link', bill_id=bill.id) }}" data-confirm="{{ _('Make a new link? The QR already given to the customer will stop working.') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-sm btn-outline-secondary" type="submit">{{ _('Make a new link') }}</button></form>

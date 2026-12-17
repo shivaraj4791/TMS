@@ -210,3 +210,13 @@ def backup_restore():
     flash(f"Restored {name}: {counts['customers']} customers, {counts['bills']} bills. "
           "A safety backup of the previous data was saved first.", "success")
     return redirect(url_for("settings.backup_page"))
+
+
+@bp.route("/shop-qr-card")
+@owner_required
+def shop_qr_card():
+    from ..services import customer_page
+
+    url = customer_page.shop_url()
+    return render_template("settings/shop_qr_card.html", url=url, s=settings.get_many(),
+                           qr=customer_page.qr_svg(url, scale=8) if url else None)

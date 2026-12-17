@@ -2,6 +2,8 @@
 
 import re
 
+import pytest
+
 from tms import create_app
 from tms.extensions import db
 from tms.models import Bill
@@ -104,7 +106,7 @@ def test_public_only_copy_has_nothing_but_the_customer_page(setup_done, monkeypa
         token = make_bill(**{f"qty_{gid('Pant')}": "1"}).customer_token
     public = create_app(overrides={"TMS_PUBLIC_ONLY": True, "SQLALCHEMY_DATABASE_URI": setup_done.config["SQLALCHEMY_DATABASE_URI"]})
     endpoints = {r.endpoint for r in public.url_map.iter_rules()}
-    assert endpoints == {"static", "public.bill", "public.manifest"}
+    assert endpoints == {"static", "public.bill", "public.manifest", "public.shop", "public.shop_manifest"}
     c = public.test_client()
     assert c.get(f"/c/{token}").status_code == 200
     for url in ("/", "/login", "/settings/", "/bills/", "/customers/", "/settings/backup", "/setup"):
@@ -118,3 +120,55 @@ def test_public_only_copy_has_nothing_but_the_customer_page(setup_done, monkeypa
 def test_qr_svg_encodes_url():
     svg = customer_page.qr_svg(f"{BASE}/c/abc")
     assert svg.startswith("<svg") and re.search(r"<path", svg)
+
+
+# ---------- shop QR card ----------
+
+
+@pytest.fixture(autouse=True)
+def _fresh_limits():
+    customer_page.PHONE_LIMIT.reset()
+    customer_page.CLIENT_LIMIT.reset()
+    yield
+
+
+def test_shop_lookup_mobile_and_bill_number(setup_done):
+    with setup_done.app_context():
+        a = make_bill(**{f"qty_{gid('Pant')}": "1", "phone": "9000000061"})
+        b = make_bill(**{f"qty_{gid('Shirt')}": "1", "phone": "9000000061"})
+        other = make_bill(**{f"qty_{gid('Shirt')}": "1", "phone": "9000000062", "full_name": "Test Other"})
+        a_no, a_tok, b_no, b_tok, other_no = a.bill_no, a.customer_token, b.bill_no, b.customer_token, other.bill_no
+    anon = setup_done.test_client()
+    assert anon.get("/s").status_code == 200
+    r = anon.post("/s", data={"phone": "+91 90000 00061", "bill_no": a_no})
+    assert r.status_code == 303 and r.headers["Location"].endswith(f"/c/{a_tok}")
+    page = anon.get(f"/c/{a_tok}").get_data(as_text=True)
+    assert "Your other orders" in page and b_no in page and b_tok in page and other_no not in page
+    # Someone else's bill number with my mobile: same message as any mismatch, no hint.
+    r = anon.post("/s", data={"phone": "9000000061", "bill_no": other_no})
+    assert r.status_code == 400 and "No order found" in r.get_data(as_text=True)
+    assert anon.post("/s", data={"phone": "123", "bill_no": a_no}).status_code == 400
+
+
+def test_shop_lookup_stops_guessing(setup_done):
+    with setup_done.app_context():
+        no = make_bill(**{f"qty_{gid('Pant')}": "1", "phone": "9000000063"}).bill_no
+    anon = setup_done.test_client()
+    for guess in range(5):
+        assert anon.post("/s", data={"phone": "9000000063", "bill_no": str(90000 + guess)}).status_code == 400
+    r = anon.post("/s", data={"phone": "9000000063", "bill_no": no})  # even the right one waits now
+    assert r.status_code == 429 and "Too many" in r.get_data(as_text=True)
+
+
+def test_shop_card_page(setup_done, owner_client, staff_client):
+    assert b"needs the public address" in owner_client.get("/settings/shop-qr-card").data
+    assert staff_client.get("/settings/shop-qr-card").status_code == 403
+    with setup_done.app_context():
+        settings.update_many({"customer_page.base_url": BASE}, 1)
+        db.session.commit()
+    page = owner_client.get("/settings/shop-qr-card").get_data(as_text=True)
+    assert 'data-testid="shop-qr-card"' in page and f"{BASE}/s" in page and "<svg" in page
+    with setup_done.app_context():
+        settings.update_many({"customer_page.enabled": False}, 1)
+        db.session.commit()
+    assert setup_done.test_client().get("/s").status_code == 404
