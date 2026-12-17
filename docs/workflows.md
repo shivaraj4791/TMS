@@ -87,3 +87,13 @@ Goal: least possible typing. The owner uploads **all pages at once** (many photo
 6. **Progress shown** as counts: uploaded, read, waiting for review, imported, needs matching.
 
 Historical import rules from §4 still apply (original number and date kept; never a new active order by accident).
+
+## 11. Quick bill (owner request, 2026-12-17)
+
+For busy times, a bill can be saved with only: **red bill number, customer name, mobile number, number of dresses per garment** (and amount/advance if known). Measurements are **optional** — they stay on the paper slip, and a photo of the slip can be attached in one tap. The order is created as usual.
+
+When the clothes are finished, the owner taps **Ready**. The app then shows two one-tap buttons for that customer:
+- **Call** — opens the phone dialler with the customer's number (`tel:` link, free).
+- **WhatsApp** — opens WhatsApp with a "your clothes are ready" message filled in (free).
+
+A fully automatic phone call (the app dialling and speaking by itself) needs a paid calling service, which the project rules exclude as mandatory. It can be added later behind the notification interface if the owner chooses a provider; until then, calling is one tap.

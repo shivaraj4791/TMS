@@ -31,6 +31,7 @@ Planned scope:
 - Tests: register, duplicate number, search by name/phone, add Shirt/Pant, retrieve previous, update latest, snapshots never change.
 
 ## Phase 3 — Billing
+- **Quick bill** (owner request 2026-12-17): bill number, name, mobile, dress count; measurements optional (paper slip or slip photo). See `workflows.md` §11.
 - New Bill screen (layout per `workflows.md`), garment rows, rates from Settings, per-piece measurements, occasion.
 - Atomic save: number + bill + items + units + snapshots + order + advance.
 - Payments (advance, additional, reversal by owner), outstanding balance, cancellation (number kept).
@@ -39,6 +40,7 @@ Planned scope:
 - Tests: create bill, unique number, multiple garments, calculations, advance, partial payments, outstanding, cancelled number not reused; Playwright New Bill happy path.
 
 ## Phase 4 — Order management
+- Ready → one-tap **Call** (`tel:`) and **WhatsApp** buttons for the customer (free; automatic calls only with an optional paid provider later).
 - Order list with filters (pending, active, ready, delivered, overdue), garment-unit status, staff assignment, status history, Ready for Delivery page, Deliver dialog.
 - Tests: change status, unit ready, overall ready, partial ready, delivered (payments unchanged).
 
