@@ -152,7 +152,7 @@ def test_change_own_password(staff_client):
 def test_dashboard_shows_real_next_bill_and_no_fake_figures(owner_client):
     page = owner_client.get("/").get_data(as_text=True)
     assert "47328" in page
-    assert "Total customers" in page and "once bills are recorded" in page
+    assert "Total customers" in page and "Balance to collect" in page and "₹0.00" in page
 
 
 def test_dashboard_customer_counts_are_real(owner_client, setup_done):

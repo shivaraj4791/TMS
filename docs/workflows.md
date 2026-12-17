@@ -75,7 +75,9 @@ Search by bill number, customer name, phone, customer ID. Result page for a bill
 - Backup: SQLite online backup API → consistent copy, plus all uploads, plus `manifest.json` (counts, SHA‑256 of every file, app + schema version) → one zip in the backup folder. Manual button + optional daily automatic backup on first start of the day.
 - Restore (owner only): verify manifest and hashes → take a safety backup of current data → restore into a staging folder → open and integrity-check (`PRAGMA integrity_check`, row counts, files present) → swap in → audit event. Tested end-to-end in CI with fake data.
 
-## 10. Bulk upload of old book pages (owner request, 2026-12-17)
+## 10. ~~Bulk upload of old book pages~~ — dropped by the owner on 2026-12-17
+
+_Not planned. Kept below only as a record of the idea._
 
 Goal: least possible typing. The owner uploads **all pages at once** (many photos in one go, from phone or computer).
 

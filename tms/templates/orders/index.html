@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros/orders.html" import status_badge, status_buttons %}
+{% block title %}{{ _('Orders') }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _('Orders') }}</h1>
+<nav class="filter-tabs mb-3" aria-label="{{ _('Filter orders') }}">
+  {% for key, label in filters %}<a href="{{ url_for('orders.index', filter=key) }}" class="{{ 'active' if key == current }}" {% if key == current %}aria-current="page"{% endif %}>{{ _(label) }}</a>{% endfor %}
+</nav>
+<section class="panel"><div class="panel-body">
+  {% if orders %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>{{ _('No.') }}</th><th>{{ _('Customer') }}</th><th>{{ _('Dresses') }}</th><th>{{ _('Delivery') }}</th><th>{{ _('Status') }}</th><th></th></tr></thead>
+    <tbody>{% for o in orders %}
+    <tr data-testid="order-{{ o.bill.bill_no }}">
+      <td><a class="serial" href="{{ url_for('bills.show', bill_id=o.bill_id) }}">{{ o.bill.bill_no }}</a></td>
+      <td>{{ o.bill.customer_name_on_bill }}<br><span class="small text-body-secondary">{{ o.bill.customer.phone_e164|phone }}</span></td>
+      <td>{{ dresses(o.bill) }}</td>
+      <td>{{ o.due_date.strftime('%d %b') if o.due_date else '—' }}</td>
+      <td>{{ status_badge(o.status, labels, is_overdue(o)) }}</td>
+      <td>{% if o.bill.status == 'active' %}{{ status_buttons(o, allowed, request.full_path, compact=True) }}{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="mb-0">{{ _('No orders here.') }}</p>{% endif %}
+</div></section>
+{% endblock %}

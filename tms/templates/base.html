@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}{% endblock %} · {{ shop['shop.name'] }}</title>
   <link rel="icon" href="{{ url_for('static', filename='img/badge.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
@@ -21,7 +22,7 @@
       <ul class="nav-main">
         {% for endpoint, label, icon, phase in NAV %}
         <li><a href="{{ url_for(endpoint) }}"
-               class="{% if request.endpoint == endpoint or (endpoint == 'settings.index' and request.blueprint == 'settings') %}active{% endif %}{% if endpoint == 'sections.new_bill' %} nav-new-bill{% endif %}"
+               class="{% if request.endpoint == endpoint or (endpoint == 'settings.index' and request.blueprint == 'settings') %}active{% endif %}{% if endpoint == 'bills.new' %} nav-new-bill{% endif %}"
                {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>
           <i class="bi bi-{{ icon }}" aria-hidden="true"></i><span>{{ label }}</span>
           {% if phase %}<span class="soon">{{ _('Phase %(n)s', n=phase) }}</span>{% endif %}
@@ -61,12 +62,13 @@
 
   <nav class="mobile-bar" aria-label="{{ _('Quick menu') }}">
     {% for endpoint, label, icon, phase in NAV if endpoint in MOBILE_BAR %}
-    <a href="{{ url_for(endpoint) }}" class="{% if request.endpoint == endpoint %}active{% endif %}{% if endpoint == 'sections.new_bill' %} new-bill{% endif %}">
+    <a href="{{ url_for(endpoint) }}" class="{% if request.endpoint == endpoint %}active{% endif %}{% if endpoint == 'bills.new' %} new-bill{% endif %}">
       <i class="bi bi-{{ icon }}" aria-hidden="true"></i>{{ label }}</a>
     {% endfor %}
   </nav>
 </div>
 {% endblock %}
 <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros/measure.html" import slips %}
+{% from "_macros/orders.html" import status_badge %}
 {% block title %}{{ customer.full_name }}{% endblock %}
 {% block content %}
 <a href="{{ url_for('customers.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ _('Customers') }}</a>
@@ -64,7 +65,19 @@
 </div>
 
 <section class="panel mt-3">
-  <div class="panel-head"><h2>{{ _('Bills, orders and payments') }}</h2></div>
-  <div class="panel-body"><p class="mb-0 text-body-secondary">{{ _('No bills yet. Bills, orders, payments, occasions and scanned documents will be listed here once billing is added (Phase 3).') }}</p></div>
+  <div class="panel-head"><h2>{{ _('Bills') }}</h2>{% if customer.is_active %}<a class="btn btn-primary btn-sm" href="{{ url_for('bills.new', phone=customer.phone_raw, name=customer.full_name) }}"><i class="bi bi-receipt" aria-hidden="true"></i> {{ _('New Bill') }}</a>{% endif %}</div>
+  <div class="panel-body">
+    {% if bills %}
+    <div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th>{{ _('No.') }}</th><th>{{ _('Date') }}</th><th>{{ _('Dresses') }}</th><th>{{ _('Occasion') }}</th><th class="text-end">{{ _('Total') }}</th><th class="text-end">{{ _('Balance') }}</th><th>{{ _('Status') }}</th></tr></thead>
+      <tbody>{% for b in bills %}<tr>
+        <td><a class="serial" href="{{ url_for('bills.show', bill_id=b.id) }}">{{ b.bill_no }}</a></td><td>{{ b.bill_date.strftime('%d %b %Y') }}</td>
+        <td>{{ dresses(b) }}</td><td>{{ b.occasion.name if b.occasion else '' }}</td>
+        <td class="text-end">{{ b.final_paise|inr }}</td><td class="text-end">{{ b.balance_paise|inr }}</td>
+        <td>{{ status_badge(b.order.status, labels) }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr><th colspan="5">{{ _('Outstanding balance') }}</th><th class="text-end" data-testid="outstanding">{{ outstanding|inr }}</th><th></th></tr></tfoot>
+    </table></div>
+    {% else %}<p class="mb-0">{{ _('No bills yet.') }}</p>{% endif %}
+  </div>
 </section>
 {% endblock %}

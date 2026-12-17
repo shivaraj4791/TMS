@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 
 from ..extensions import db
-from ..models import Customer, CustomerCategory, GarmentType, User
+from ..models import Bill, Customer, CustomerCategory, GarmentType, Order, Payment, User
 from . import numbering, settings
 
 
@@ -59,3 +59,21 @@ def customer_counts() -> dict:
         .where(Customer.is_active.is_(True)).group_by(CustomerCategory.id)
         .order_by(CustomerCategory.sort_order)).all()
     return {"total": total, "by_category": [(name, n) for name, n in rows]}
+
+
+def order_counts(today=None) -> dict:
+    """Counted from saved orders and payments only."""
+    from datetime import date as _date
+    today = today or _date.today()
+    status_counts = dict(db.session.execute(select(Order.status, func.count(Order.id)).group_by(Order.status)).all())
+    overdue = db.session.execute(select(func.count(Order.id)).where(
+        Order.status.in_(("received", "in_progress")), Order.due_date < today)).scalar_one()
+    received = db.session.execute(select(func.coalesce(func.sum(Payment.amount_paise), 0)).where(
+        Payment.paid_on == today, Payment.kind != "reversal")).scalar_one()
+    reversed_ = db.session.execute(select(func.coalesce(func.sum(Payment.amount_paise), 0)).where(
+        Payment.paid_on == today, Payment.kind == "reversal")).scalar_one()
+    pending = db.session.execute(select(func.coalesce(func.sum(Bill.final_paise - Bill.paid_paise), 0)).where(
+        Bill.status == "active")).scalar_one()
+    return {"received": status_counts.get("received", 0), "in_progress": status_counts.get("in_progress", 0),
+            "ready": status_counts.get("ready", 0), "overdue": overdue,
+            "collected_today": received - reversed_, "pending_paise": pending}

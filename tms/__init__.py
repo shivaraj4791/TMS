@@ -45,9 +45,20 @@ def create_app(config: type[Config] = Config, overrides: dict | None = None) -> 
     def load_user(user_id: str):
         return db.session.get(models.User, int(user_id))
 
-    from .blueprints import account, auth, customers, dashboard, measurements, sections, settings_bp, setup
+    from .blueprints import (
+        account,
+        auth,
+        bills,
+        customers,
+        dashboard,
+        measurements,
+        orders,
+        sections,
+        settings_bp,
+        setup,
+    )
     for bp in (auth.bp, setup.bp, dashboard.bp, sections.bp, settings_bp.bp, account.bp, customers.bp,
-               measurements.bp):
+               measurements.bp, bills.bp, orders.bp):
         app.register_blueprint(bp)
 
     _register_hooks(app)
@@ -108,6 +119,15 @@ def _register_template_helpers(app: Flask) -> None:
     from .services import money, settings
 
     app.jinja_env.filters["inr"] = money.format_inr
+
+    def localtime(value, fmt="%d %b %Y, %I:%M %p"):
+        """Stored times are UTC; show them in the shop's time zone."""
+        from zoneinfo import ZoneInfo
+        if value is None:
+            return ""
+        return value.replace(tzinfo=UTC).astimezone(ZoneInfo(app.config["SHOP_TIMEZONE"])).strftime(fmt)
+
+    app.jinja_env.filters["localtime"] = localtime
 
     @app.context_processor
     def inject_globals():

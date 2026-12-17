@@ -17,7 +17,7 @@
         <div><span class="serial-label">No.</span> <span class="serial serial-big" data-testid="next-bill">{{ next_bill }}</span></div>
         <p class="text-body-secondary mt-2 mb-3">{{ _('The bill and its Shirt and Pant slips will all carry this number.') }}</p>
         {% endif %}
-        <a class="btn btn-primary" href="{{ url_for('sections.new_bill') }}"><i class="bi bi-receipt" aria-hidden="true"></i> {{ _('New Bill') }}</a>
+        <a class="btn btn-primary" href="{{ url_for('bills.new') }}"><i class="bi bi-receipt" aria-hidden="true"></i> {{ _('New Bill') }}</a>
       </div>
     </section>
   </div>
@@ -40,13 +40,26 @@
 </div>
 
 <section class="panel mt-3">
+  <div class="panel-head"><h2>{{ _('Orders and money') }}</h2><a href="{{ url_for('orders.index') }}">{{ _('Open orders') }}</a></div>
+  <div class="panel-body">
+    <dl class="figures" data-testid="order-figures">
+      <div><dt><a href="{{ url_for('orders.index', filter='active') }}">{{ _('Received') }}</a></dt><dd>{{ orders.received }}</dd></div>
+      <div><dt><a href="{{ url_for('orders.index', filter='active') }}">{{ _('In progress') }}</a></dt><dd>{{ orders.in_progress }}</dd></div>
+      <div><dt><a href="{{ url_for('orders.ready') }}">{{ _('Ready') }}</a></dt><dd>{{ orders.ready }}</dd></div>
+      <div><dt><a href="{{ url_for('orders.index', filter='overdue') }}">{{ _('Overdue') }}</a></dt><dd>{{ orders.overdue }}</dd></div>
+      <div><dt>{{ _("Today's collection") }}</dt><dd>{{ orders.collected_today|inr }}</dd></div>
+      <div><dt>{{ _('Balance to collect') }}</dt><dd>{{ orders.pending_paise|inr }}</dd></div>
+    </dl>
+  </div>
+</section>
+<section class="panel mt-3">
   <div class="panel-head"><h2>{{ _('Customers') }}</h2><a href="{{ url_for('customers.index') }}">{{ _('Open customers') }}</a></div>
   <div class="panel-body">
     <dl class="figures mb-2" data-testid="customer-figures">
       <div><dt>{{ _('Total customers') }}</dt><dd>{{ customers.total }}</dd></div>
       {% for name, n in customers.by_category %}<div><dt>{{ name }}</dt><dd>{{ n }}</dd></div>{% endfor %}
     </dl>
-    <p class="mb-0 text-body-secondary small">{{ _('Order, collection, festival and marriage figures appear once bills are recorded (Phase 3 onwards). All figures are counted from your saved records.') }}</p>
+    <p class="mb-0 text-body-secondary small">{{ _('All figures are counted from your saved records.') }}</p>
   </div>
 </section>
 {% endblock %}

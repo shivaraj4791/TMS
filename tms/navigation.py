@@ -7,10 +7,10 @@ NAV = [
     ("dashboard.index", _l("Dashboard"), "speedometer2", None),
     ("customers.index", _l("Customers"), "people", None),
     ("measurements.index", _l("Measurements"), "rulers", None),
-    ("sections.new_bill", _l("New Bill"), "receipt", 3),
-    ("sections.bills", _l("Search Bills"), "search", 3),
-    ("sections.orders", _l("Orders"), "scissors", 4),
-    ("sections.ready", _l("Ready for Delivery"), "bag-check", 4),
+    ("bills.new", _l("New Bill"), "receipt", None),
+    ("bills.index", _l("Search Bills"), "search", None),
+    ("orders.index", _l("Orders"), "scissors", None),
+    ("orders.ready", _l("Ready for Delivery"), "bag-check", None),
     ("sections.payments", _l("Payments"), "cash-coin", 3),
     ("sections.inventory", _l("Inventory"), "boxes", 7),
     ("sections.staff", _l("Staff"), "person-badge", 7),
@@ -21,4 +21,4 @@ NAV = [
 ]
 
 # Phone bottom bar: the five most used places.
-MOBILE_BAR = ["dashboard.index", "customers.index", "sections.new_bill", "sections.orders", "sections.bills"]
+MOBILE_BAR = ["dashboard.index", "customers.index", "bills.new", "orders.index", "bills.index"]

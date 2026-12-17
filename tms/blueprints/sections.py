@@ -5,10 +5,6 @@ from flask import Blueprint, render_template
 bp = Blueprint("sections", __name__)
 
 PLANNED = {
-    "new_bill": ("New Bill", 3, "Bill with occasion, garments, measurements, camera, advance and balance. Saving creates the order."),
-    "bills": ("Search Bills", 3, "Find a bill and see the digital bill, original photos, exact measurements, payments and status."),
-    "orders": ("Orders", 4, "Track each garment from received to delivered."),
-    "ready": ("Ready for Delivery", 4, "Orders that are ready, with the customer's balance and a WhatsApp message."),
     "payments": ("Payments", 3, "Advance, part payments and balances, with a full history."),
     "inventory": ("Inventory", 7, "Fabric and material stock."),
     "staff": ("Staff", 7, "Staff details and order assignment."),

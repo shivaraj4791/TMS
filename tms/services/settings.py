@@ -43,10 +43,14 @@ GROUPS: list[tuple[str, str, str]] = [
     ("bill", "Bill and numbering", "Bill numbers and the printed bill's wording."),
     ("customers", "Customers", "Customer ID format."),
     ("measurements", "Measurements", "Units and how slip markings are handled."),
+    ("messages", "Customer messages", "WhatsApp message sent when clothes are ready."),
     ("security", "Login and security", "Session timeout and failed-login lockout."),
     ("system", "System", "Language, uploads and same-Wi-Fi access."),
 ]
 
+READY_MESSAGE = ("Namaste {name}, your clothes ({dresses}, bill no. {bill_no}) are ready at {shop}. "
+                 "Please collect them. {balance_line}Timings {opens} to {closes}.\n"
+                 "నమస్తే {name}, మీ బట్టలు (బిల్ నం. {bill_no}) సిద్ధంగా ఉన్నాయి. దయచేసి తీసుకెళ్ళండి.")
 TE_TERMS = "నోట్: 30 రోజుల లోపు డెలివరీ తీసుకోనిచో బట్టలకు మా బాధ్యత ఉండదు."
 
 DEFS: list[SettingDef] = [
@@ -90,6 +94,13 @@ DEFS: list[SettingDef] = [
                choices=(("keep_marked", "Keep the value and mark it as circled"),
                         ("keep_as_note", "Keep it as a note only")),
                help="Its meaning is not confirmed yet, so it is never turned into a quantity."),
+    # Messages. Placeholders: {name} {bill_no} {dresses} {shop} {balance_line} {opens} {closes}
+    SettingDef("messages.ready", "text", READY_MESSAGE, "messages", "Clothes ready message",
+               help="Words in curly brackets are filled in for each customer: {name}, {bill_no}, {dresses}, "
+                    "{shop}, {balance_line}, {opens}, {closes}.", max_length=1000),
+    SettingDef("bill.default_delivery_days", "int", 7, "bill", "Default days until delivery",
+               help="New Bill suggests a delivery date this many days ahead. 0 leaves it empty.",
+               min_value=0, max_value=365),
     # Security
     SettingDef("security.session_minutes", "int", 480, "security", "Log out after inactivity (minutes)",
                min_value=5, max_value=1440),

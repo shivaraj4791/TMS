@@ -31,6 +31,9 @@ Planned scope:
 - Tests: register, duplicate number, search by name/phone, add Shirt/Pant, retrieve previous, update latest, snapshots never change.
 
 ## Phase 3 — Billing
+**Quick bill part ✅ done 2026-12-17** (owner asked for it first): bill with next number or the red paper-book number, name, mobile (existing customer reused or chosen), dresses per garment, optional amounts (rate from Settings when empty), discount, advance with method, occasion, delivery date; one-transaction save creating customer if needed, items, order and advance; additional payments, owner corrections by reversal, owner cancellation (number never reused); bill search by number/name/mobile/ID; bill page. Orders: Received → In progress → Ready → Delivered with history, filters (active, overdue, ready, delivered, all), Ready for Delivery page, one-tap Call (`tel:`) and WhatsApp with a message from Settings, opened/informed recorded, one message per order. Delivered never marks paid. DB triggers protect payments, history, bills and orders. 185 tests (174 pytest + 11 Playwright).
+Still to do in Phase 3: full bill with measurements per garment, printable bill matching the paper original, backup.
+
 - **Quick bill** (owner request 2026-12-17): bill number, name, mobile, dress count; measurements optional (paper slip or slip photo). See `workflows.md` §11.
 - New Bill screen (layout per `workflows.md`), garment rows, rates from Settings, per-piece measurements, occasion.
 - Atomic save: number + bill + items + units + snapshots + order + advance.
@@ -45,7 +48,7 @@ Planned scope:
 - Tests: change status, unit ready, overall ready, partial ready, delivered (payments unchanged).
 
 ## Phase 5 — Camera and AI
-- **Bulk upload of old book pages** (owner request 2026-12-17): many photos in one go, background reading, automatic grouping by red number, one-tap review queue, duplicate skipping. See `workflows.md` §10.
+- ~~Bulk upload of old book pages~~ — dropped by the owner 2026-12-17.
 - Run the OCR evaluation (`ocr-evaluation-plan.md`) on the real reference images first; record results in `docs/ocr-evaluation-results.md`; pick configuration.
 - Upload pipeline (validation, protected storage, SHA‑256), camera UI inside New Bill (heading, Shirt, Pant, other garments), crop/rotate/enhance/remove.
 - `services/ocr/` modules, background processing, review screen with confidence, confirm-before-apply, historical import mode with duplicate detection and manual matching.

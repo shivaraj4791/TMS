@@ -1,0 +1,37 @@
+{% macro status_badge(status, labels, overdue=False) %}
+<span class="status status-{{ status }}">{{ _(labels[status]) }}</span>{% if overdue %} <span class="status status-overdue">{{ _('Overdue') }}</span>{% endif %}
+{% endmacro %}
+
+{# Next-step buttons for an order. Shown wherever the order appears. #}
+{% macro status_buttons(order, allowed, next_url, compact=False) %}
+{% set order_of = ['received', 'in_progress', 'ready', 'delivered'] %}
+<div class="d-flex flex-wrap gap-1">
+{% for target in order_of if target in allowed[order.status] and order_of.index(target) > order_of.index(order.status) %}
+  <form method="post" action="{{ url_for('orders.change_status', order_id=order.id) }}"
+        {% if target == 'delivered' and order.bill.balance_paise > 0 %}data-confirm="{{ _('Balance %(b)s is still unpaid. Mark as delivered anyway?', b=order.bill.balance_paise|inr) }}"{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="status" value="{{ target }}"><input type="hidden" name="next" value="{{ next_url }}">
+    <button class="btn {{ 'btn-primary' if target == 'ready' else 'btn-outline-primary' }} {{ 'btn-sm' if compact }}" type="submit">
+      {% if target == 'in_progress' %}<i class="bi bi-scissors" aria-hidden="true"></i> {{ _('Start stitching') }}
+      {% elif target == 'ready' %}<i class="bi bi-check2-circle" aria-hidden="true"></i> {{ _('Mark ready') }}
+      {% else %}<i class="bi bi-bag-check" aria-hidden="true"></i> {{ _('Delivered') }}{% endif %}
+    </button>
+  </form>
+{% endfor %}
+</div>
+{% endmacro %}
+
+{# One-tap Call and WhatsApp, plus "Mark as informed". #}
+{% macro inform(note, whatsapp_url, tel_url, note_labels, next_url) %}
+<div class="inform" data-testid="inform-{{ note.id }}">
+  <a class="btn btn-call" href="{{ tel_url(note) }}" data-record="{{ url_for('orders.opened', note_id=note.id, channel='call') }}"><i class="bi bi-telephone-fill" aria-hidden="true"></i> {{ _('Call') }}</a>
+  <a class="btn btn-whatsapp" href="{{ whatsapp_url(note) }}" target="_blank" rel="noopener" data-record="{{ url_for('orders.opened', note_id=note.id, channel='whatsapp') }}"><i class="bi bi-whatsapp" aria-hidden="true"></i> {{ _('WhatsApp') }}</a>
+  {% if note.status not in ('confirmed_sent', 'provider_delivered') %}
+  <form method="post" action="{{ url_for('orders.confirm', note_id=note.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ next_url }}">
+    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-check2" aria-hidden="true"></i> {{ _('Mark as informed') }}</button>
+  </form>
+  {% endif %}
+  <span class="inform-status">{{ _(note_labels[note.status]) }}</span>
+</div>
+{% endmacro %}

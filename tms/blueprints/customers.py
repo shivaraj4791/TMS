@@ -4,8 +4,8 @@ from sqlalchemy import select
 
 from ..extensions import db
 from ..models import Customer, CustomerCategory, GarmentType
+from ..services import billing, measurements, orders
 from ..services import customers as svc
-from ..services import measurements
 from ..services.database import immediate_transaction
 from ..services.errors import ServiceError
 from ..services.phones import display_phone
@@ -67,13 +67,16 @@ def profile(customer_id):
     garments = db.session.execute(select(GarmentType).filter_by(is_active=True)
                                   .order_by(GarmentType.sort_order)).scalars().all()
     history = measurements.profile_history(customer.id)
+    bills = billing.bills_for_customer(customer.id)
     return render_template("customers/profile.html", customer=customer, garments=garments,
                            latest=measurements.latest_profiles(customer.id),
                            history_counts={p.garment_type_id: sum(1 for h in history
                                                                   if h.garment_type_id == p.garment_type_id)
                                            for p in history},
                            duplicates=svc.find_by_phone(customer.phone_e164, exclude_id=customer.id),
-                           by_section=measurements.values_by_section)
+                           by_section=measurements.values_by_section, bills=bills, labels=orders.LABELS,
+                           dresses=billing.dresses_text,
+                           outstanding=sum(b.balance_paise for b in bills if b.status == 'active'))
 
 
 @bp.route("/<int:customer_id>/edit", methods=["GET", "POST"])

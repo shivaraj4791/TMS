@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros/orders.html" import inform %}
+{% block title %}{{ _('Ready for Delivery') }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ _('Ready for Delivery') }}</h1>
+<p class="page-lead">{{ _('Clothes that are finished. Call or WhatsApp the customer with one tap.') }}</p>
+{% for order, note in items %}
+<section class="panel" data-testid="ready-{{ order.bill.bill_no }}">
+  <div class="panel-head">
+    <h2><a class="serial" href="{{ url_for('bills.show', bill_id=order.bill_id) }}">{{ order.bill.bill_no }}</a> · {{ order.bill.customer_name_on_bill }}</h2>
+    <span>{{ dresses(order.bill) }}{% if order.bill.balance_paise > 0 %} · <strong>{{ _('Balance %(b)s', b=order.bill.balance_paise|inr) }}</strong>{% endif %}</span>
+  </div>
+  <div class="panel-body d-flex flex-wrap justify-content-between gap-2 align-items-center">
+    {{ inform(note, whatsapp_url, tel_url, note_labels, url_for('orders.ready')) }}
+    <form method="post" action="{{ url_for('orders.change_status', order_id=order.id) }}"
+          {% if order.bill.balance_paise > 0 %}data-confirm="{{ _('Balance %(b)s is still unpaid. Mark as delivered anyway?', b=order.bill.balance_paise|inr) }}"{% endif %}>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="delivered">
+      <input type="hidden" name="next" value="{{ url_for('orders.ready') }}">
+      <button class="btn btn-outline-primary" type="submit"><i class="bi bi-bag-check" aria-hidden="true"></i> {{ _('Delivered') }}</button></form>
+  </div>
+</section>
+{% else %}
+<p>{{ _('Nothing is ready yet. Mark an order ready from Orders or the bill page.') }}</p>
+{% endfor %}
+{% endblock %}

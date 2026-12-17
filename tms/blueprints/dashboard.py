@@ -13,4 +13,5 @@ def index():
         next_bill=dash.next_bill_number(),
         checklist=dash.setup_checklist(),
         customers=dash.customer_counts(),
+        orders=dash.order_counts(),
     )
