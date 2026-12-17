@@ -8,7 +8,7 @@ from tms.config import TestConfig
 
 from ..conftest import login, make_app, setup_form
 
-OPEN = {"auth.login", "setup.wizard", "static", "public.bill", "public.manifest", "public.shop", "public.shop_manifest", "public.service_worker"}  # customer page: secret link
+OPEN = {"auth.login", "setup.wizard", "static", "public.bill", "public.manifest", "public.shop", "public.shop_manifest", "public.service_worker", "public.get_app", "public.apk"}  # customer page: secret link
 
 
 def routes(app):

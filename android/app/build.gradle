@@ -1,0 +1,42 @@
+// Customer app for MARKANDEYA TAILORS: a small window onto the shop's customer page.
+// Build with android/build-apk.sh, which passes the shop's public address and phone.
+plugins { id "com.android.application" }
+
+def shopUrl = (project.findProperty("shopUrl") ?: "https://example.invalid").toString().replaceAll('/+$', '')
+def shopPhone = (project.findProperty("shopPhone") ?: "").toString()
+
+android {
+    namespace "in.markandeya.tailors"
+    compileSdk 35
+    defaultConfig {
+        applicationId "in.markandeya.tailors"
+        minSdk 24
+        targetSdk 35
+        versionCode((project.findProperty("versionCode") ?: "1").toString().toInteger())
+        versionName((project.findProperty("versionName") ?: "1.0").toString())
+        buildConfigField "String", "SHOP_URL", "\"${shopUrl}\""
+        buildConfigField "String", "SHOP_PHONE", "\"${shopPhone}\""
+        manifestPlaceholders = [cleartext: shopUrl.startsWith("http://").toString()]
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            if (System.getenv("TMS_KEYSTORE")) {
+                storeFile file(System.getenv("TMS_KEYSTORE"))
+                storePassword System.getenv("TMS_KEYSTORE_PASSWORD")
+                keyAlias "markandeya"
+                keyPassword System.getenv("TMS_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

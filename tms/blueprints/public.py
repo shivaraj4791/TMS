@@ -2,7 +2,17 @@
 
 import json
 
-from flask import Blueprint, abort, current_app, redirect, render_template, request, send_from_directory, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    send_from_directory,
+    url_for,
+)
 
 from ..services import customer_page, settings
 from ..services.errors import ServiceError
@@ -95,3 +105,30 @@ def service_worker():
     resp.headers["Service-Worker-Allowed"] = "/"
     resp.headers["Cache-Control"] = "no-cache"
     return resp
+
+
+def _is_android() -> bool:
+    return "android" in (request.headers.get("User-Agent") or "").lower()
+
+
+@bp.route("/get")
+def get_app():
+    """Shop QR card target. Android + app file saved: download the app. Otherwise: the order page."""
+    from ..services import customer_app
+
+    if not settings.get("customer_page.enabled"):
+        abort(404)
+    if not (_is_android() and customer_app.info()):
+        return redirect(url_for("public.shop"), code=303)
+    s, tel, wa = _shop()
+    return render_template("public/get.html", s=s, tel=tel), 200, NO_CACHE
+
+
+@bp.route("/app.apk")
+def apk():
+    from ..services import customer_app
+
+    if not settings.get("customer_page.enabled") or customer_app.info() is None:
+        abort(404)
+    return send_file(customer_app.apk_path(), mimetype="application/vnd.android.package-archive",
+                     as_attachment=True, download_name="markandeya-tailors.apk", max_age=0)

@@ -63,3 +63,7 @@ h1.cu-now { margin: 0; }
 .cu-install { background: var(--ink-deep); margin-bottom: 10px; }
 .cu-install[hidden] { display: none; }
 .cu-install { width: 100%; border: 0; font: inherit; font-weight: 700; font-size: 1.1rem; cursor: pointer; }
+.cu-steps-h { font-size: 1.1rem; margin: 0 0 6px; }
+.cu-howto { margin: 0; padding-left: 1.3rem; display: grid; gap: 10px; }
+.cu-howto span[lang="te"] { color: var(--muted); }
+.cu-card .cu-btn { margin-top: 12px; }

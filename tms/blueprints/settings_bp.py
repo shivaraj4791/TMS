@@ -5,7 +5,7 @@ from ..extensions import db
 from ..models import ROLES, User
 from ..services import lists, numbering, settings, users
 from ..services.audit import record
-from ..services.errors import ServiceError
+from ..services.errors import ServiceError, ValidationError
 from ..services.money import paise_to_input
 from . import owner_required
 
@@ -218,5 +218,32 @@ def shop_qr_card():
     from ..services import customer_page
 
     url = customer_page.shop_url()
-    return render_template("settings/shop_qr_card.html", url=url, s=settings.get_many(),
+    from ..services import customer_app
+
+    return render_template("settings/shop_qr_card.html", url=url, s=settings.get_many(), has_app=customer_app.info(),
                            qr=customer_page.qr_svg(url, scale=8) if url else None)
+
+
+@bp.route("/customer-app", methods=["GET", "POST"])
+@owner_required
+def customer_app():
+    from ..services import customer_app as app_svc
+    from ..services import customer_page
+
+    if request.method == "POST":
+        try:
+            if request.form.get("action") == "remove":
+                app_svc.remove(current_user.id)
+                flash("App file removed. The QR now opens the order page.", "success")
+            else:
+                f = request.files.get("apk")
+                if f is None or not f.filename:
+                    raise ValidationError("Choose the app file ending in .apk.")
+                app_svc.save_upload(f.read(app_svc.MAX_BYTES + 1), f.filename, current_user.id)
+                flash("App file saved. Android phones that scan the shop QR now download it.", "success")
+            db.session.commit()
+        except ServiceError as exc:
+            db.session.rollback()
+            flash(str(exc), "danger")
+        return redirect(url_for("settings.customer_app"))
+    return render_template("settings/customer_app.html", info=app_svc.info(), shop_url=customer_page.shop_url())

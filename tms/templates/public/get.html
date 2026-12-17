@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1F7FC1">
+  <meta http-equiv="refresh" content="1;url={{ url_for('public.apk') }}">
+  <title>{{ s['shop.name'] }} · App</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/badge.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/customer.css') }}">
+</head>
+<body>
+<main class="cu">
+  <header class="cu-head">
+    <img src="{{ url_for('static', filename='img/badge.svg') }}" alt="" class="cu-logo">
+    <div><div class="cu-shop">{{ s['shop.name'] }}</div><div class="cu-hello">Namaste · నమస్తే</div></div>
+  </header>
+  <section class="cu-card">
+    <h1 class="cu-now">Your app is downloading</h1>
+    <div class="cu-now-te" lang="te">యాప్ డౌన్‌లోడ్ అవుతోంది</div>
+    <a class="cu-btn cu-call" href="{{ url_for('public.apk') }}" data-testid="download-apk"><i class="bi bi-download" aria-hidden="true"></i> Download app · డౌన్‌లోడ్</a>
+  </section>
+  <section class="cu-card">
+    <h2 class="cu-steps-h">Then / తర్వాత</h2>
+    <ol class="cu-howto">
+      <li>Tap the downloaded file <strong>markandeya-tailors.apk</strong>.<br><span lang="te">డౌన్‌లోడ్ అయిన ఫైల్‌పై నొక్కండి.</span></li>
+      <li>If the phone says <em>"not allowed"</em> or <em>"unknown apps"</em>: tap <strong>Settings</strong> → turn on <strong>Allow from this source</strong> → go back.<br><span lang="te">"అనుమతి లేదు" అంటే: సెట్టింగ్స్ → "ఈ సోర్స్ నుండి అనుమతించు" ఆన్ చేయండి.</span></li>
+      <li>If it warns the file may be harmful: tap <strong>Download anyway</strong> / <strong>Install anyway</strong>. It is the shop's own app.<br><span lang="te">హెచ్చరిక వస్తే "అయినా ఇన్‌స్టాల్ చేయి" నొక్కండి. ఇది మా షాప్ యాప్.</span></li>
+      <li>Tap <strong>Install</strong>, then <strong>Open</strong>. Type your mobile and bill number once; next time the app opens your order directly.<br><span lang="te">ఇన్‌స్టాల్ → ఓపెన్. ఒకసారి మొబైల్, బిల్ నంబర్ ఇవ్వండి.</span></li>
+    </ol>
+  </section>
+  <nav class="cu-actions">
+    <a class="cu-btn cu-wa" href="{{ url_for('public.shop') }}"><i class="bi bi-globe" aria-hidden="true"></i> Without app</a>
+    {% if tel %}<a class="cu-btn cu-call" href="{{ tel }}"><i class="bi bi-telephone-fill" aria-hidden="true"></i> Call shop</a>{% endif %}
+  </nav>
+</main>
+</body>
+</html>

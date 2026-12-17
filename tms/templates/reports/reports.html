@@ -3,7 +3,6 @@
 {% block content %}
 <h1 class="page-title">{{ _('Reports') }}</h1>
 <p class="page-lead">{{ _('Counted from your saved bills and payments. Cancelled bills are left out of the totals.') }}</p>
-{% include "_macros/flashes.html" %}
 {% include "reports/_range.html" %}
 <div class="row g-3 mb-3" data-testid="report-figures">
   {% for label, value in [(_('Bills'), s.bills), (_('Billed'), s.billed_paise|inr), (_('Collected'), s.collected_paise|inr), (_('Cancelled bills'), s.cancelled)] %}

@@ -1,6 +1,9 @@
 """Customer QR page: no login, secret link, only safe fields, renewable, customer-only server copy."""
 
+import functools
+import io
 import re
+import zipfile
 
 import pytest
 
@@ -106,7 +109,7 @@ def test_public_only_copy_has_nothing_but_the_customer_page(setup_done, monkeypa
         token = make_bill(**{f"qty_{gid('Pant')}": "1"}).customer_token
     public = create_app(overrides={"TMS_PUBLIC_ONLY": True, "SQLALCHEMY_DATABASE_URI": setup_done.config["SQLALCHEMY_DATABASE_URI"]})
     endpoints = {r.endpoint for r in public.url_map.iter_rules()}
-    assert endpoints == {"static", "public.bill", "public.manifest", "public.shop", "public.shop_manifest", "public.service_worker"}
+    assert endpoints == {"static", "public.bill", "public.manifest", "public.shop", "public.shop_manifest", "public.service_worker", "public.get_app", "public.apk"}
     c = public.test_client()
     assert c.get(f"/c/{token}").status_code == 200
     for url in ("/", "/login", "/settings/", "/bills/", "/customers/", "/settings/backup", "/setup"):
@@ -167,7 +170,7 @@ def test_shop_card_page(setup_done, owner_client, staff_client):
         settings.update_many({"customer_page.base_url": BASE}, 1)
         db.session.commit()
     page = owner_client.get("/settings/shop-qr-card").get_data(as_text=True)
-    assert 'data-testid="shop-qr-card"' in page and f"{BASE}/s" in page and "<svg" in page
+    assert 'data-testid="shop-qr-card"' in page and f"{BASE}/get" in page and "<svg" in page
     with setup_done.app_context():
         settings.update_many({"customer_page.enabled": False}, 1)
         db.session.commit()
@@ -183,3 +186,53 @@ def test_install_support_files(setup_done):
     sizes = {i["sizes"] for i in m["icons"]}
     assert {"192x192", "512x512"} <= sizes and m["display"] == "standalone" and m["start_url"] == "/s"
     assert b'id="install-app"' in anon.get("/s").data
+
+
+# ---------- Android app file ----------
+
+
+
+
+ANDROID = {"User-Agent": "Mozilla/5.0 (Linux; Android 14; Test) Mobile"}
+IPHONE = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile"}
+
+
+@functools.cache
+def fake_apk() -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("AndroidManifest.xml", b"\x03\x00test")
+        z.writestr("classes.dex", b"dex\n035\x00test")
+        z.writestr("META-INF/CERT.RSA", b"test")
+    return buf.getvalue()
+
+
+def upload(client, data, name="markandeya.apk"):
+    return client.post("/settings/customer-app", data={"apk": (io.BytesIO(data), name)},
+                       content_type="multipart/form-data", follow_redirects=True)
+
+
+def test_apk_upload_checks_and_download(setup_done, owner_client, staff_client):
+    anon = setup_done.test_client()
+    with setup_done.app_context():
+        settings.update_many({"customer_page.base_url": BASE}, 1)
+        db.session.commit()
+    # Before an app file exists: every phone goes to the order page.
+    assert anon.get("/get", headers=ANDROID).headers["Location"].endswith("/s")
+    assert anon.get("/app.apk").status_code == 404
+    assert staff_client.get("/settings/customer-app").status_code == 403
+    for data, name in ((b"hello", "x.apk"), (fake_apk(), "x.zip"), (b"PK\x03\x04broken", "x.apk"),
+                       (b"\x89PNG\r\n\x1a\n" + b"0" * 50, "x.apk")):
+        assert b"app file" in upload(owner_client, data, name).data.lower()
+        assert anon.get("/app.apk").status_code == 404
+    r = upload(owner_client, fake_apk())
+    assert b"App file saved" in r.data and b'data-testid="app-info"' in r.data
+    page = anon.get("/get", headers=ANDROID)
+    assert page.status_code == 200 and b"/app.apk" in page.data and b"Install anyway" in page.data
+    assert anon.get("/get", headers=IPHONE).headers["Location"].endswith("/s")
+    apk = anon.get("/app.apk")
+    assert apk.status_code == 200 and apk.mimetype == "application/vnd.android.package-archive"
+    assert apk.data == fake_apk() and "markandeya-tailors.apk" in apk.headers["Content-Disposition"]
+    assert b"Scan to get our app" in owner_client.get("/settings/shop-qr-card").data
+    owner_client.post("/settings/customer-app", data={"action": "remove"})
+    assert anon.get("/app.apk").status_code == 404

@@ -13,6 +13,13 @@ open orders. Asking for the bill number as well stops anyone from seeing a stran
 typing a phone number. After 5 wrong tries for a mobile, that mobile must wait 30 minutes.
 The page can be added to the home screen so next time it opens like an app.
 
+## Android app (APK) from the QR
+**Settings & Backup → Customer app (Android)** → upload the app file. From then on the shop QR card
+points to `/get`: Android phones download `markandeya-tailors.apk` straight away and see bilingual
+steps for the "unknown apps" and "harmful file" warnings; iPhones and others open the order page.
+The app opens the order page in its own window and remembers the customer's last order.
+The app is built for one public address (see `android/README.md`); change the address → rebuild.
+
 ## Safety
 - The link is 192 random bits: it cannot be guessed. Typing a phone number gets nothing.
 - `start.bat` runs a **second copy** of the app on `http://127.0.0.1:5050` that contains only the

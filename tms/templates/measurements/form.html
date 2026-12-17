@@ -9,7 +9,6 @@
 {% if previous and not form %}
 <p><a class="btn btn-outline-primary btn-sm" href="{{ url_for('measurements.new', customer_id=customer.id, garment_id=garment.id, **{'from': 'previous'}) }}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {{ _('Start from previous measurements') }}</a></p>
 {% endif %}
-{% include "_macros/flashes.html" %}
 <form method="post" novalidate>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="slip-editors">

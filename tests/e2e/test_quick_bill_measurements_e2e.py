@@ -2,6 +2,7 @@
 
 from playwright.sync_api import Page, expect
 
+from ..integration.test_customer_page import fake_apk
 from .test_phase2_customers_e2e import login
 
 SHOTS = "test-results"
@@ -106,3 +107,20 @@ def test_customer_qr_page_on_phone(page: Page, live_server, browser):
     cp.get_by_role("button", name="Show my order").click()
     expect(cp.get_by_test_id("cu-error")).to_contain_text("No order found")
     phone.close()
+
+    # Android app file: owner uploads it; an Android phone scanning the card downloads it.
+    page.goto(f"{live_server}/settings/customer-app")
+    page.set_input_files("#apk", files=[{"name": "markandeya.apk", "mimeType": "application/vnd.android.package-archive",
+                                         "buffer": fake_apk()}])
+    page.get_by_role("button", name="Save app file").click()
+    expect(page.locator(".alert-success")).to_contain_text("App file saved")
+    android = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, device_scale_factor=2,
+                                  user_agent="Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Mobile Safari/537.36",
+                                  accept_downloads=True)
+    ap = android.new_page()
+    with ap.expect_download() as dl:
+        ap.goto(f"{live_server}/get", wait_until="commit")
+    assert dl.value.suggested_filename == "markandeya-tailors.apk"
+    expect(ap.get_by_test_id("download-apk")).to_be_visible()
+    ap.screenshot(path=f"{SHOTS}/get-app-android.png", full_page=True)
+    android.close()

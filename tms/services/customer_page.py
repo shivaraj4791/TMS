@@ -155,4 +155,4 @@ def other_open_bills(bill: Bill) -> list[tuple[str, str, str]]:
 
 def shop_url() -> str | None:
     base = settings.get("customer_page.base_url")
-    return f"{base}/s" if base and settings.get("customer_page.enabled") else None
+    return f"{base}/get" if base and settings.get("customer_page.enabled") else None

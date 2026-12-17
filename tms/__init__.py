@@ -96,7 +96,8 @@ def create_app(config: type[Config] = Config, overrides: dict | None = None) -> 
 def _register_hooks(app: Flask) -> None:
     from .services import settings, setup
 
-    open_endpoints = {"auth.login", "setup.wizard", "static", "public.bill", "public.manifest", "public.shop", "public.shop_manifest", "public.service_worker"}
+    open_endpoints = {"auth.login", "setup.wizard", "static", "public.bill", "public.manifest", "public.shop", "public.shop_manifest", "public.service_worker",
+                      "public.get_app", "public.apk"}
 
     @app.before_request
     def require_setup_and_idle_timeout():
