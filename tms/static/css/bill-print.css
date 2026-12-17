@@ -1,0 +1,43 @@
+/* Printable cash bill, laid out like the shop's paper bill (A5 portrait). */
+@page { size: A5 portrait; margin: 8mm; }
+.bill-print-page { background: #eef3f7; padding: 1rem; }
+.cash-bill { position: relative; max-width: 148mm; margin: 0 auto; background: #fff; color: var(--ink);
+  border: 2px solid var(--ink); border-radius: 10px; padding: 5mm 6mm; font-family: Arial, "Noto Sans Telugu", sans-serif; }
+.cb-top { display: flex; justify-content: space-between; align-items: center; font-size: 10.5pt; }
+.cb-prop { font-family: var(--slab); font-style: italic; font-weight: 600; }
+.cb-badge-title { border: 1.5px solid var(--ink); border-radius: 8px; padding: 0 .5rem; font-family: var(--slab); font-weight: 700; font-size: 10pt; }
+.cb-phones { font-weight: 700; }
+.cb-brand { display: grid; grid-template-columns: 22mm 1fr; align-items: center; margin-top: 2mm; }
+.cb-logo { width: 20mm; }
+.cb-name { text-align: center; font-family: var(--slab); font-weight: 700; line-height: 1.05; }
+.cb-name-1 { font-size: 24pt; letter-spacing: .04em; }
+.cb-name-2 { display: inline-block; font-size: 16pt; letter-spacing: .14em; border: 2px solid var(--ink); border-radius: 6px; padding: 0 .6rem; margin-top: 1mm; }
+.cb-address { text-align: center; font-size: 9.5pt; margin: 2mm 0 3mm; color: var(--ink-deep); }
+.cb-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 11pt; margin-bottom: 2mm; }
+.cb-label { font-family: var(--slab); font-style: italic; margin-right: .3rem; }
+.cb-no { font-size: 17pt; }
+.cb-fill { display: inline-block; min-width: 30mm; border-bottom: 1px dotted var(--ink); color: var(--text); font-weight: 600; padding: 0 .3rem; }
+.cb-sree { justify-content: flex-start; }
+.cb-wide { flex: 1; }
+.cb-table { width: 100%; border-collapse: collapse; border-top: 1.5px solid var(--ink); font-size: 11pt; }
+.cb-table th { font-weight: 400; padding: 1mm 2mm; border-bottom: 1.5px solid var(--ink); }
+.cb-tagline { font-style: italic; text-align: center; }
+.cb-amount-h { border-left: 1.5px solid var(--ink); width: 34mm; }
+.cb-item { text-align: right; padding: .6mm 3mm; font-family: var(--slab); font-weight: 700; }
+.cb-qty { color: var(--text); font-family: Arial, sans-serif; font-weight: 600; margin-right: .2rem; }
+.cb-rs, .cb-ps { border-left: 1.5px solid var(--ink); text-align: right; padding: .6mm 2mm; color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cb-ps { width: 9mm; }
+.cb-rs { width: 25mm; }
+.cb-table tfoot td { border-top: 1.5px solid var(--ink); }
+.cb-total-label { text-align: right; padding: 1mm 3mm; }
+.cb-foot { border-top: 1.5px solid var(--ink); margin-top: 1mm; padding-top: 1.5mm; font-size: 8.5pt; }
+.cb-foot p { margin: 0 0 1mm; }
+.cb-terms.te { font-size: 10pt; font-weight: 600; color: var(--ink-deep); }
+.cb-sign { display: flex; justify-content: space-between; margin-top: 3mm; }
+.cb-script { font-family: Georgia, serif; font-style: italic; font-size: 11pt; }
+.cb-cancelled { position: absolute; inset: 40% 0 auto; text-align: center; font-size: 34pt; font-weight: 700; color: rgba(192, 57, 43, .35); transform: rotate(-18deg); }
+@media print {
+  .bill-print-page { background: #fff; padding: 0; }
+  .no-print { display: none; }
+  .cash-bill { max-width: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

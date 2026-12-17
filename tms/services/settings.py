@@ -44,6 +44,7 @@ GROUPS: list[tuple[str, str, str]] = [
     ("customers", "Customers", "Customer ID format."),
     ("measurements", "Measurements", "Units and how slip markings are handled."),
     ("messages", "Customer messages", "WhatsApp message sent when clothes are ready."),
+    ("backup", "Automatic backup", "A daily copy of the database and photos."),
     ("security", "Login and security", "Session timeout and failed-login lockout."),
     ("system", "System", "Language, uploads and same-Wi-Fi access."),
 ]
@@ -101,6 +102,11 @@ DEFS: list[SettingDef] = [
     SettingDef("bill.default_delivery_days", "int", 7, "bill", "Default days until delivery",
                help="New Bill suggests a delivery date this many days ahead. 0 leaves it empty.",
                min_value=0, max_value=365),
+    SettingDef("backup.daily", "bool", True, "backup", "Make a backup automatically once a day",
+               help="Made the first time the app is used each day, in the instance/backups folder."),
+    SettingDef("backup.keep_daily", "int", 30, "backup", "How many daily backups to keep",
+               help="Older daily backups are removed. Backups you make yourself are never removed.",
+               min_value=3, max_value=365),
     # Security
     SettingDef("security.session_minutes", "int", 480, "security", "Log out after inactivity (minutes)",
                min_value=5, max_value=1440),

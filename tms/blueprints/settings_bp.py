@@ -157,3 +157,56 @@ def measurement_slips():
             return redirect(url_for("settings.measurement_slips"))
     sections = {s: measurements.template_fields(s, include_inactive=True) for s in ("pant", "shirt")}
     return render_template("settings/measurement_slips.html", sections=sections, error=error), (400 if error else 200)
+
+
+@bp.route("/backup", methods=["GET", "POST"])
+@owner_required
+def backup_page():
+    from ..services import backup
+
+    error = None
+    if request.method == "POST":
+        try:
+            path = backup.create_backup(current_user.id)
+        except ServiceError as exc:
+            error = str(exc)
+        else:
+            flash(f"Backup saved: {path.name}", "success")
+            return redirect(url_for("settings.backup_page"))
+    return render_template("settings/backup.html", backups=backup.list_backups(), folder=backup.backup_dir(),
+                           error=error), (400 if error else 200)
+
+
+@bp.route("/backup/download/<name>")
+@owner_required
+def backup_download(name):
+    from flask import send_file
+
+    from ..services import backup
+
+    try:
+        path = backup.resolve(name)
+    except ServiceError:
+        abort(404)
+    return send_file(path, as_attachment=True, download_name=path.name, mimetype="application/zip")
+
+
+@bp.route("/backup/restore", methods=["POST"])
+@owner_required
+def backup_restore():
+    from ..services import backup
+
+    name = request.form.get("name", "")
+    if request.form.get("confirm", "").strip().upper() != "RESTORE":
+        flash("Type RESTORE to confirm. Nothing was changed.", "warning")
+        return redirect(url_for("settings.backup_page"))
+    try:
+        manifest = backup.restore(name, current_user.id)
+    except ServiceError as exc:
+        db.session.rollback()
+        flash(f"Restore stopped, nothing was changed: {exc}", "danger")
+        return redirect(url_for("settings.backup_page"))
+    counts = manifest["counts"]
+    flash(f"Restored {name}: {counts['customers']} customers, {counts['bills']} bills. "
+          "A safety backup of the previous data was saved first.", "success")
+    return redirect(url_for("settings.backup_page"))

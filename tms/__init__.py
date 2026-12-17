@@ -99,6 +99,29 @@ def _register_hooks(app: Flask) -> None:
             return login_manager.unauthorized()
         return None
 
+    import threading
+    backup_lock = threading.Lock()
+
+    @app.before_request
+    def daily_backup():
+        if not current_user.is_authenticated or app.testing and not app.config.get("TMS_TEST_DAILY_BACKUP"):
+            return None
+        today = datetime.now(UTC).date()
+        if app.config.get("_auto_backup_day") == today:
+            return None
+        with backup_lock:
+            if app.config.get("_auto_backup_day") == today:
+                return None
+            try:
+                if settings.get("backup.daily"):
+                    from .services import backup
+                    backup.daily_backup_if_due(settings.get("backup.keep_daily"))
+            except Exception:  # a failed backup must never stop the shop from working
+                app.logger.exception("Automatic daily backup failed")
+            finally:
+                app.config["_auto_backup_day"] = today  # try again tomorrow or on restart, not every request
+        return None
+
     @app.after_request
     def security_headers(resp):
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")

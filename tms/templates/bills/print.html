@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _('Bill %(n)s', n=bill.bill_no) }} · {{ s['shop.name'] }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bill-print.css') }}">
+</head>
+<body class="bill-print-page">
+<p class="no-print"><a href="{{ url_for('bills.show', bill_id=bill.id) }}">← {{ _('Back to bill') }}</a> ·
+  <button type="button" class="btn btn-primary btn-sm" data-print>{{ _('Print') }}</button></p>
+<article class="cash-bill" data-testid="cash-bill">
+  <header class="cb-top">
+    <span class="cb-prop">Prop : {{ s['shop.proprietor'] }}</span>
+    <span class="cb-badge-title">CASH BILL</span>
+    <span class="cb-phones">Ph : {{ [s['shop.phone_1'], s['shop.phone_2']]|select|join(', ') }}</span>
+  </header>
+  <div class="cb-brand">
+    <img src="{{ url_for('static', filename='img/badge.svg') }}" alt="{{ s['shop.brand'] }}" class="cb-logo">
+    <div class="cb-name">
+      <div class="cb-name-1">{{ s['shop.name'].replace(' TAILORS', '') }}</div>
+      <div class="cb-name-2">TAILORS</div>
+    </div>
+  </div>
+  <p class="cb-address">{{ s['shop.address'] }}</p>
+  <div class="cb-row">
+    <span><span class="cb-label">No.</span><span class="serial cb-no">{{ bill.bill_no }}</span></span>
+    <span><span class="cb-label">Date</span> <span class="cb-fill">{{ bill.bill_date.strftime('%d-%m-%Y') }}</span></span>
+  </div>
+  <div class="cb-row cb-sree"><span class="cb-label">Sree</span> <span class="cb-fill cb-wide">{{ bill.customer_name_on_bill }}</span></div>
+  <table class="cb-table">
+    <thead><tr><th class="cb-tagline">{{ s['bill.tagline'] }}</th><th colspan="2" class="cb-amount-h">AMOUNT</th></tr></thead>
+    <tbody>
+      {% for g in printed %}
+      {% set item = by_garment.get(g.id) %}
+      <tr><td class="cb-item">{% if item %}<span class="cb-qty">{{ item.quantity }} ×</span>{% endif %} {{ g.name }}</td>
+        <td class="cb-rs">{{ rupees(item.amount_paise) if item and item.amount_paise else '' }}</td>
+        <td class="cb-ps">{{ paise(item.amount_paise) if item and item.amount_paise else '' }}</td></tr>
+      {% endfor %}
+      {% for item in extra %}
+      <tr><td class="cb-item"><span class="cb-qty">{{ item.quantity }} ×</span> {{ item.garment_type.name }}</td>
+        <td class="cb-rs">{{ rupees(item.amount_paise) if item.amount_paise else '' }}</td><td class="cb-ps">{{ paise(item.amount_paise) if item.amount_paise else '' }}</td></tr>
+      {% endfor %}
+      {% if bill.discount_paise %}<tr><td class="cb-item">{{ _('Discount') }}</td><td class="cb-rs">-{{ rupees(bill.discount_paise) }}</td><td class="cb-ps">{{ paise(bill.discount_paise) }}</td></tr>{% endif %}
+    </tbody>
+    <tfoot>
+      <tr><td class="cb-total-label">Total</td><td class="cb-rs">{{ rupees(bill.final_paise) }}</td><td class="cb-ps">{{ paise(bill.final_paise) }}</td></tr>
+      <tr><td class="cb-total-label">{{ 'Advance' if only_advance else 'Paid' }}</td><td class="cb-rs">{{ rupees(bill.paid_paise) }}</td><td class="cb-ps">{{ paise(bill.paid_paise) }}</td></tr>
+      <tr><td class="cb-total-label">Balance</td><td class="cb-rs" data-testid="print-balance">{{ rupees(bill.balance_paise) }}</td><td class="cb-ps">{{ paise(bill.balance_paise) }}</td></tr>
+    </tfoot>
+  </table>
+  <footer class="cb-foot">
+    <p class="cb-timings"><u>Shop Timings :</u> {{ t12(s['shop.opens']) }} to {{ t12(s['shop.closes']) }}
+      {% if s['shop.weekly_holiday'] != 'none' %}<strong>{{ s['shop.weekly_holiday']|upper }} HOLIDAY</strong>{% endif %} -
+      Delivery Date <span class="cb-fill">{{ bill.expected_delivery_date.strftime('%d-%m-%Y') if bill.expected_delivery_date else '' }}</span> {{ t12(s['shop.delivery_time_default']) }}</p>
+    {% if s['bill.terms_te'] %}<p class="cb-terms te">{{ s['bill.terms_te'] }}</p>{% endif %}
+    {% if s['bill.terms_en'] %}<p class="cb-terms">{{ s['bill.terms_en'] }}</p>{% endif %}
+    <div class="cb-sign"><span class="cb-script">Thank you !</span><span class="cb-script">Signature</span></div>
+  </footer>
+  {% if bill.status == 'cancelled' %}<div class="cb-cancelled">CANCELLED</div>{% endif %}
+</article>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

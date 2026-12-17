@@ -13,7 +13,10 @@
       {% if bill.expected_delivery_date %}<span class="ms-2">{{ _('Delivery: %(d)s', d=bill.expected_delivery_date.strftime('%d %b %Y')) }}</span>{% endif %}
       {% if bill.occasion %}<span class="ms-2">· {{ bill.occasion.name }}</span>{% endif %}</p>
   </div>
-  {% if bill.status == 'active' %}{{ status_buttons(bill.order, allowed, here) }}{% endif %}
+  <div class="d-flex flex-wrap gap-2 align-items-start">
+    <a class="btn btn-outline-primary" href="{{ url_for('bills.print_bill', bill_id=bill.id) }}"><i class="bi bi-printer" aria-hidden="true"></i> {{ _('Print bill') }}</a>
+    {% if bill.status == 'active' %}{{ status_buttons(bill.order, allowed, here) }}{% endif %}
+  </div>
 </div>
 {% if bill.status == 'cancelled' %}<div class="alert alert-secondary">{{ _('Cancelled on %(d)s: %(r)s', d=bill.cancelled_at|localtime('%d %b %Y'), r=bill.cancel_reason) }}</div>{% endif %}
 

@@ -9,7 +9,7 @@ from ..services import billing as svc
 from ..services import notifications, orders
 from ..services.database import immediate_transaction
 from ..services.errors import ServiceError
-from ..services.money import paise_to_input
+from ..services.money import _indian_group, paise_to_input
 from . import owner_required
 
 bp = Blueprint("bills", __name__, url_prefix="/bills")
@@ -113,3 +113,25 @@ def cancel(bill_id):
     else:
         flash(f"Bill {bill.bill_no} cancelled. Its number will not be used again.", "success")
     return redirect(url_for("bills.show", bill_id=bill.id))
+
+
+@bp.route("/<int:bill_id>/print")
+def print_bill(bill_id):
+    from ..models import GarmentType
+    from ..services import settings
+
+    bill = bill_or_404(bill_id)
+    printed = db.session.execute(db.select(GarmentType).filter_by(is_system=True)
+                                 .order_by(GarmentType.sort_order)).scalars().all()
+    printed_ids = {g.id for g in printed}
+    by_garment = {i.garment_type_id: i for i in bill.items if i.garment_type_id in printed_ids}
+
+    def t12(hhmm):
+        h, m = (int(x) for x in hhmm.split(":"))
+        return f"{(h % 12) or 12}.{m:02d} {'AM' if h < 12 else 'PM'}"
+
+    return render_template("bills/print.html", bill=bill, s=settings.get_many(), printed=printed,
+                           by_garment=by_garment, extra=[i for i in bill.items if i.garment_type_id not in printed_ids],
+                           only_advance=all(p.kind == "advance" for p in bill.payments),
+                           rupees=lambda p: ("-" if p < 0 else "") + _indian_group(abs(p) // 100),
+                           paise=lambda p: f"{abs(p) % 100:02d}", t12=t12)

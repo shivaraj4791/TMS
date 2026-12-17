@@ -10,3 +10,6 @@ document.addEventListener("submit", (event) => {
   const msg = event.target.dataset.confirm;
   if (msg && !window.confirm(msg)) event.preventDefault();
 });
+document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-print]")) window.print();
+});

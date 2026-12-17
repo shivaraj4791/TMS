@@ -32,7 +32,8 @@ Planned scope:
 
 ## Phase 3 — Billing
 **Quick bill part ✅ done 2026-12-17** (owner asked for it first): bill with next number or the red paper-book number, name, mobile (existing customer reused or chosen), dresses per garment, optional amounts (rate from Settings when empty), discount, advance with method, occasion, delivery date; one-transaction save creating customer if needed, items, order and advance; additional payments, owner corrections by reversal, owner cancellation (number never reused); bill search by number/name/mobile/ID; bill page. Orders: Received → In progress → Ready → Delivered with history, filters (active, overdue, ready, delivered, all), Ready for Delivery page, one-tap Call (`tel:`) and WhatsApp with a message from Settings, opened/informed recorded, one message per order. Delivered never marks paid. DB triggers protect payments, history, bills and orders. 185 tests (174 pytest + 11 Playwright).
-Still to do in Phase 3: full bill with measurements per garment, printable bill matching the paper original, backup.
+**Printed bill and backup ✅ done 2026-12-17:** A5 printed cash bill matching the paper original (all printed garments, quantities, Rs/Ps columns, Total/Advance/Balance, timings, delivery date, Telugu note); backup zip (SQLite online backup + uploads + manifest with counts and SHA-256), download, daily automatic backup with pruning, owner-only restore with typed confirmation, verification (hashes, integrity check, counts, schema) and a safety backup first. 196 tests (184 pytest + 12 Playwright).
+Still to do in Phase 3: full bill with measurements per garment.
 
 - **Quick bill** (owner request 2026-12-17): bill number, name, mobile, dress count; measurements optional (paper slip or slip photo). See `workflows.md` §11.
 - New Bill screen (layout per `workflows.md`), garment rows, rates from Settings, per-piece measurements, occasion.
