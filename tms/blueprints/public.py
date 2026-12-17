@@ -2,7 +2,7 @@
 
 import json
 
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, redirect, render_template, request, send_from_directory, url_for
 
 from ..services import customer_page, settings
 from ..services.errors import ServiceError
@@ -87,3 +87,11 @@ def _manifest(start):
                       {"src": url_for("static", filename="img/icon-512.png"), "sizes": "512x512", "type": "image/png"}]}
     return json.dumps(data), 200, {"Content-Type": "application/manifest+json", "Cache-Control": "no-store",
                                    "X-Robots-Tag": "noindex"}
+
+
+@bp.route("/sw.js")
+def service_worker():
+    resp = send_from_directory(current_app.static_folder, "js/sw.js", mimetype="text/javascript", max_age=0)
+    resp.headers["Service-Worker-Allowed"] = "/"
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp

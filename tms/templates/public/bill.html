@@ -60,6 +60,7 @@
   </section>
   {% endif %}
 
+  <button id="install-app" class="cu-btn cu-install" type="button" hidden><i class="bi bi-download" aria-hidden="true"></i> Install app · యాప్ ఇన్‌స్టాల్</button>
   <nav class="cu-actions">
     {% if tel %}<a class="cu-btn cu-call" href="{{ tel }}"><i class="bi bi-telephone-fill" aria-hidden="true"></i> Call shop · కాల్</a>{% endif %}
     {% if wa %}<a class="cu-btn cu-wa" href="{{ wa }}" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>{% endif %}
@@ -68,9 +69,10 @@
   <footer class="cu-foot">
     <p>{{ s['shop.address'] }}</p>
     <p>Open {{ s['shop.opens'] }}–{{ s['shop.closes'] }}{% if s['shop.weekly_holiday'] %} · {{ s['shop.weekly_holiday']|capitalize }} holiday{% endif %}</p>
-    <p class="cu-tip"><i class="bi bi-phone" aria-hidden="true"></i> Keep this page: browser menu ⋮ → <strong>Add to Home screen</strong>.
+    <p class="cu-tip"><i class="bi bi-phone" aria-hidden="true"></i> Keep this page: browser menu ⋮ → <strong>Add to Home screen</strong> (iPhone: Share → Add to Home Screen).
       <span lang="te">ఈ పేజీని హోమ్ స్క్రీన్‌కి జోడించండి.</span></p>
   </footer>
 </main>
+<script src="{{ url_for('static', filename='js/install.js') }}"></script>
 </body>
 </html>

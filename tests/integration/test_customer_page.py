@@ -106,13 +106,13 @@ def test_public_only_copy_has_nothing_but_the_customer_page(setup_done, monkeypa
         token = make_bill(**{f"qty_{gid('Pant')}": "1"}).customer_token
     public = create_app(overrides={"TMS_PUBLIC_ONLY": True, "SQLALCHEMY_DATABASE_URI": setup_done.config["SQLALCHEMY_DATABASE_URI"]})
     endpoints = {r.endpoint for r in public.url_map.iter_rules()}
-    assert endpoints == {"static", "public.bill", "public.manifest", "public.shop", "public.shop_manifest"}
+    assert endpoints == {"static", "public.bill", "public.manifest", "public.shop", "public.shop_manifest", "public.service_worker"}
     c = public.test_client()
     assert c.get(f"/c/{token}").status_code == 200
     for url in ("/", "/login", "/settings/", "/bills/", "/customers/", "/settings/backup", "/setup"):
         assert c.get(url).status_code == 404, url
     assert c.post("/login", data={"username": "owner"}).status_code in (404, 405)
-    assert "script-src 'none'" in c.get(f"/c/{token}").headers["Content-Security-Policy"]
+    assert "script-src 'self'" in c.get(f"/c/{token}").headers["Content-Security-Policy"]
     with public.app_context():
         db.engine.dispose()
 
@@ -172,3 +172,14 @@ def test_shop_card_page(setup_done, owner_client, staff_client):
         settings.update_many({"customer_page.enabled": False}, 1)
         db.session.commit()
     assert setup_done.test_client().get("/s").status_code == 404
+
+
+def test_install_support_files(setup_done):
+    anon = setup_done.test_client()
+    sw = anon.get("/sw.js")
+    assert sw.status_code == 200 and sw.headers["Service-Worker-Allowed"] == "/" and "javascript" in sw.mimetype
+    assert b"caches.open" not in sw.data and b"cache.put" not in sw.data  # never stores order details on the phone
+    m = anon.get("/s/app.webmanifest").json
+    sizes = {i["sizes"] for i in m["icons"]}
+    assert {"192x192", "512x512"} <= sizes and m["display"] == "standalone" and m["start_url"] == "/s"
+    assert b'id="install-app"' in anon.get("/s").data
