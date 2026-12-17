@@ -140,7 +140,8 @@ def _register_template_helpers(app: Flask) -> None:
             sms_enabled = sms.is_enabled()
         except Exception:
             sms_enabled = False
-        return {"NAV": NAV, "MOBILE_BAR": MOBILE_BAR, "shop": shop, "sms_enabled": sms_enabled}
+        from .services.notifications import sms_url
+        return {"NAV": NAV, "MOBILE_BAR": MOBILE_BAR, "shop": shop, "sms_enabled": sms_enabled, "sms_link": sms_url}
 
 
 def _register_errors(app: Flask) -> None:

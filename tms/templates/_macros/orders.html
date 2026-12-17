@@ -23,8 +23,10 @@
 
 {# One-tap Call and WhatsApp, plus "Mark as informed". #}
 {% macro inform(note, whatsapp_url, tel_url, note_labels, next_url) %}
+{% set sms_url = sms_link %}
 <div class="inform" data-testid="inform-{{ note.id }}">
   <a class="btn btn-call" href="{{ tel_url(note) }}" data-record="{{ url_for('orders.opened', note_id=note.id, channel='call') }}"><i class="bi bi-telephone-fill" aria-hidden="true"></i> {{ _('Call') }}</a>
+  <a class="btn btn-sms" href="{{ sms_url(note) }}" data-record="{{ url_for('orders.opened', note_id=note.id, channel='sms') }}"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i> {{ _('SMS') }}</a>
   <a class="btn btn-whatsapp" href="{{ whatsapp_url(note) }}" target="_blank" rel="noopener" data-record="{{ url_for('orders.opened', note_id=note.id, channel='whatsapp') }}"><i class="bi bi-whatsapp" aria-hidden="true"></i> {{ _('WhatsApp') }}</a>
   {% if note.status not in ('confirmed_sent', 'provider_delivered') %}
   <form method="post" action="{{ url_for('orders.confirm', note_id=note.id) }}">

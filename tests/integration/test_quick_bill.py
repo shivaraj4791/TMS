@@ -202,6 +202,8 @@ def test_whatsapp_and_call_links(setup_done):
         assert url.startswith("https://wa.me/919000000001?text=")
         assert "&" not in url.split("?text=")[1] and "Test Sita & Co" in unquote(url)
         assert notifications.tel_url(note) == "tel:+919000000001"
+        sms = notifications.sms_url(note)
+        assert sms.startswith("sms:+919000000001?&body=") and "Test Sita & Co" in unquote(sms)
         notifications.record_opened(note, "whatsapp", 1)
         assert note.status == "opened" and note.whatsapp_opened_at  # opened, not "delivered"
         notifications.confirm_informed(note, 1)
@@ -244,6 +246,7 @@ def test_quick_bill_web_flow(owner_client, staff_client, setup_done):
     assert resp.headers["Location"].endswith("#inform")
     page = staff_client.get(bill_url).get_data(as_text=True)
     assert 'href="tel:+919000000009"' in page and "https://wa.me/919000000009?text=" in page
+    assert 'href="sms:+919000000009?&amp;body=' in page
     ready = staff_client.get("/orders/ready").get_data(as_text=True)
     assert "Test Web" in ready and "Balance ₹500.00" in ready
     with setup_done.app_context():

@@ -52,15 +52,20 @@ def whatsapp_url(note: Notification) -> str:
     return f"https://wa.me/{whatsapp_digits(note.phone_e164)}?text={quote(note.message, safe='')}"
 
 
+def sms_url(note: Notification) -> str:
+    """Opens the phone's own SMS app with the message filled in ("?&body=" works on Android and iPhone)."""
+    return f"sms:{note.phone_e164}?&body={quote(note.message, safe='')}"
+
+
 def tel_url(note: Notification) -> str:
     return f"tel:{note.phone_e164}"
 
 
 def record_opened(note: Notification, channel: str, user_id: int) -> None:
-    if channel not in ("whatsapp", "call"):
+    if channel not in ("whatsapp", "call", "sms"):
         raise ValueError(channel)
-    if channel == "whatsapp":
-        note.whatsapp_opened_at = utcnow()
+    if channel in ("whatsapp", "sms"):
+        note.whatsapp_opened_at = utcnow() if channel == "whatsapp" else note.whatsapp_opened_at
     else:
         note.call_opened_at = utcnow()
     if note.status == "prepared":

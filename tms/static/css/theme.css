@@ -214,3 +214,4 @@ body { background: #fff; color: var(--text); line-height: 1.5; }
 .inform-status { color: var(--muted); font-size: .9rem; }
 .panel-inform { border-color: #1f8f4e; }
 .msg-preview { white-space: pre-line; background: var(--wash); border-radius: 8px; padding: .6rem .8rem; margin: .4rem 0 0; }
+.btn-sms { background: var(--ink-deep); color: #fff; } .btn-sms:hover { background: #0f4568; color: #fff; }

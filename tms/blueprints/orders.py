@@ -75,7 +75,7 @@ def change_status(order_id):
 def opened(note_id, channel):
     """Called by the page when Call or WhatsApp is tapped; records that it was opened."""
     note = _note_or_404(note_id)
-    if channel not in ("whatsapp", "call"):
+    if channel not in ("whatsapp", "call", "sms"):
         abort(404)
     notifications.record_opened(note, channel, current_user.id)
     db.session.commit()

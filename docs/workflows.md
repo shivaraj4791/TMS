@@ -97,5 +97,7 @@ For busy times, a bill can be saved with only: **red bill number, customer name,
 When the clothes are finished, the owner taps **Ready**. The app then shows two one-tap buttons for that customer:
 - **Call** — opens the phone dialler with the customer's number (`tel:` link, free).
 - **WhatsApp** — opens WhatsApp with a "your clothes are ready" message filled in (free).
+- **SMS** — opens the phone's own SMS app with the same message filled in, sent from the phone's SIM (free, `sms:` link).
+- **SMS** — opens the phone's own SMS app with the same message filled in, sent from the phone's SIM (free; `sms:` link).
 
 **Automatic SMS (owner request 2026-12-17):** if switched on in Settings, marking Ready also sends an SMS automatically from the shop's own SIM through an Android phone running the free SMS Gateway for Android app on the shop Wi-Fi (`docs/sms-setup.md`). One automatic SMS per order. WhatsApp and calls stay one-tap: automatic WhatsApp needs a paid service, and an automatic call cannot speak a message.
