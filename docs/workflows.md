@@ -74,3 +74,16 @@ Search by bill number, customer name, phone, customer ID. Result page for a bill
 
 - Backup: SQLite online backup API → consistent copy, plus all uploads, plus `manifest.json` (counts, SHA‑256 of every file, app + schema version) → one zip in the backup folder. Manual button + optional daily automatic backup on first start of the day.
 - Restore (owner only): verify manifest and hashes → take a safety backup of current data → restore into a staging folder → open and integrity-check (`PRAGMA integrity_check`, row counts, files present) → swap in → audit event. Tested end-to-end in CI with fake data.
+
+## 10. Bulk upload of old book pages (owner request, 2026-12-17)
+
+Goal: least possible typing. The owner uploads **all pages at once** (many photos in one go, from phone or computer).
+
+1. **One upload screen, many files.** Select or drag dozens of photos at once; each is saved untouched (original kept) and queued. Upload never waits for OCR.
+2. **Background processing**, page by page: straighten, find the red serial number, detect whether the page holds the cash bill, the PANT slip, the SHIRT slip, or both halves.
+3. **Automatic grouping by red number.** Bill + PANT slip + SHIRT slip with the same number become one record automatically. Pages whose number cannot be read go to a short "match these" list.
+4. **Review queue, not data entry.** Clearly read values are pre-filled; only unclear values are highlighted. The owner confirms a whole record with one tap, or fixes just the highlighted boxes. Nothing is saved without that confirmation.
+5. **Duplicates skipped automatically** (same photo, or same red number already imported) and listed, never imported twice.
+6. **Progress shown** as counts: uploaded, read, waiting for review, imported, needs matching.
+
+Historical import rules from §4 still apply (original number and date kept; never a new active order by accident).

@@ -43,6 +43,7 @@ Planned scope:
 - Tests: change status, unit ready, overall ready, partial ready, delivered (payments unchanged).
 
 ## Phase 5 — Camera and AI
+- **Bulk upload of old book pages** (owner request 2026-12-17): many photos in one go, background reading, automatic grouping by red number, one-tap review queue, duplicate skipping. See `workflows.md` §10.
 - Run the OCR evaluation (`ocr-evaluation-plan.md`) on the real reference images first; record results in `docs/ocr-evaluation-results.md`; pick configuration.
 - Upload pipeline (validation, protected storage, SHA‑256), camera UI inside New Bill (heading, Shirt, Pant, other garments), crop/rotate/enhance/remove.
 - `services/ocr/` modules, background processing, review screen with confidence, confirm-before-apply, historical import mode with duplicate detection and manual matching.
